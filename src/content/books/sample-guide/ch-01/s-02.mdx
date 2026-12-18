@@ -1,0 +1,42 @@
+---
+title: 还剩下多长
+description: 用刻度区间说明商和余数为何唯一。
+role: section
+chapter: 1
+section: '1.2'
+label: page:1-2
+order: 12
+---
+
+把一把每 $7$ 厘米刻一道线的尺子放在短边上。$30$ 落在 $28$ 和 $35$ 之间，离左端 $2$ 厘米。若把起点左边也标上刻度，同一把尺子就能处理负数。
+
+<Theorem id="thm:division" title="带余除法">
+  对任何整数 $a$ 和正整数 $b$，恰有一对整数 $q,r$ 满足
+  <Equation id="eq:division" numbered>
+  $$
+  a=qb+r,\qquad 0\le r<b.
+  $$
+  </Equation>
+  其中 $q$ 叫作商，$r$ 叫作余数。<IndexMark term="带余除法" group="main" /><IndexMark term="余数" group="main" />
+</Theorem>
+
+<Proof>
+  在数轴上，把相邻的两个 $b$ 的倍数之间的区间取成左闭右开。每个整数 $a$ 恰落入其中一个区间，因而只有一个 $q$ 满足 $qb\le a<(q+1)b$。令 $r=a-qb$ 就得到式 <Ref target="eq:division" variant="paren" />，且 $r$ 随之唯一确定。
+</Proof>
+
+<Example id="ex:negative" title="从负刻度读数">
+  $-2$ 落在 $-7$ 与 $0$ 之间。因此 $-2=(-1)\cdot7+5$，商是 $-1$，余数是 $5$。写成 $0\cdot7-2$ 虽然等式成立，最后一项却不符合余数的范围。
+</Example>
+
+<Hint>
+当 $r=0$ 时回看 <Ref target="def:divides" variant="full" />，你会发现我们又回到了恰好铺满的情形。
+</Hint>
+
+<ProblemSet section="1.2">
+  <ExerciseItem id="task:negative" number="1">
+    写出 $-30$ 除以 $7$ 的商和余数，再用式 <Ref target="eq:division" variant="paren" /> 验算。
+  </ExerciseItem>
+  <ExerciseItem id="task:fits" number="2">
+    一条边长 $53$ 厘米，每块砖宽 $8$ 厘米。若只允许加长这条边，至少要加多少厘米才恰好铺满？
+  </ExerciseItem>
+</ProblemSet>

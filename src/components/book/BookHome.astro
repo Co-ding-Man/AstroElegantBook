@@ -1,0 +1,15 @@
+---
+import type { BookSemanticBundle } from '@eb/book-core';
+
+interface Props {
+  bundle: BookSemanticBundle;
+  isStandaloneHome?: boolean;
+}
+
+const homes = import.meta.glob<{ default: typeof import('./BookCoverView.astro').default }>(
+  '../../books/*/theme/LandingPage.astro',
+);
+const loadHome = homes[`../../books/${Astro.props.bundle.bookId}/theme/LandingPage.astro`];
+const { default: Home } = loadHome ? await loadHome() : await import('./BookCoverView.astro');
+---
+<Home {...Astro.props} />

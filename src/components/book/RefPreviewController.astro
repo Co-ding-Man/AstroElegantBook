@@ -1,0 +1,588 @@
+---
+/**
+ * Interactive Cross-Reference Preview & Inline Transclusion Controller
+ *
+ * Provides two complementary web-first reading interactions on every `<Ref>` (`a.eb-ref`):
+ * 1. Hover Popover (desktop mouse): floats the rendered theorem/definition/equation/example card.
+ * 2. Click-to-Expand Inline Transclusion: smoothly pulls the referenced block directly beneath
+ *    the current paragraph/item (pushing following content down naturally), with recursive nesting,
+ *    one-click "跳转原文 ↗", and Ctrl/Cmd+Click native navigation.
+ */
+---
+
+<div
+  id="eb-ref-popover"
+  tabindex="-1"
+  class="eb-ref-popover"
+  role="dialog"
+  aria-label="引用预览"
+  hidden
+>
+  <div class="eb-ref-popover__bar">
+    <span class="eb-ref-popover__meta" data-popover-meta></span>
+    <div class="eb-ref-popover__actions">
+      <button
+        type="button"
+        class="eb-ref-popover__btn"
+        data-popover-expand
+        title="在当前段落下方展开此引用块"
+      >
+        原地展开
+      </button>
+      <a class="eb-ref-popover__btn eb-ref-popover__btn--jump" data-popover-jump href="#">
+        跳转原文 ↗
+      </a>
+      <button
+        type="button"
+        class="eb-ref-popover__btn eb-ref-popover__btn--close"
+        data-popover-close
+        hidden
+        aria-label="关闭预览"
+        title="关闭"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+  <div class="eb-ref-popover__body" data-popover-body></div>
+</div>
+
+<div id="eb-ref-live" class="eb-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+  import { isFootnoteLink, parseRefUrl, loadRefPreviewContent } from '../../client/reader/references/content';
+  (() => {
+    const element = document.getElementById('eb-ref-popover');
+    if (!element) return;
+    const popover = element;
+
+    const popoverMeta = popover.querySelector<HTMLElement>('[data-popover-meta]')!;
+    const popoverBody = popover.querySelector<HTMLElement>('[data-popover-body]')!;
+    const popoverExpandBtn = popover.querySelector<HTMLButtonElement>('[data-popover-expand]')!;
+    const popoverJumpLink = popover.querySelector<HTMLAnchorElement>('[data-popover-jump]')!;
+    const popoverCloseBtn = popover.querySelector<HTMLButtonElement>('[data-popover-close]')!;
+    const liveRegion = document.getElementById('eb-ref-live') as HTMLElement | null;
+
+    function announce(message: string) {
+      if (!liveRegion) return;
+      liveRegion.textContent = '';
+      window.setTimeout(() => {
+        liveRegion.textContent = message;
+      }, 20);
+    }
+
+    const TRIGGER_SELECTOR = 'a.eb-ref, a.eb-fn-ref__link, a[data-footnote-ref]';
+    const NON_INLINE_KINDS = new Set(['chapter', 'section']);
+    const MAX_TRANSCLUDE_DEPTH = 3;
+    const HOVER_OPEN_DELAY_MS = 200;
+    const HOVER_OPEN_DELAY_FN_MS = 110;
+    const HOVER_CLOSE_DELAY_MS = 190;
+
+    // Track expanded inline cards per trigger link
+    const expandedByLink = new WeakMap<HTMLAnchorElement, HTMLElement>();
+    let linkSeq = 0;
+
+    let activeHoverLink: HTMLAnchorElement | null = null;
+    let popoverPinned = false;
+    let openTimer: number | null = null;
+    let closeTimer: number | null = null;
+    let popoverRenderToken = 0;
+
+    function clearTimers() {
+      if (openTimer !== null) {
+        window.clearTimeout(openTimer);
+        openTimer = null;
+      }
+      if (closeTimer !== null) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    }
+
+    function formatMetaLabel(link: HTMLAnchorElement): string {
+      if (isFootnoteLink(link)) {
+        const rawNum =
+          link.dataset.fnId?.trim() ||
+          link.textContent?.replace(/[\[\]\s]/g, '').trim() ||
+          '';
+        return rawNum ? `脚注 ${rawNum}` : '脚注';
+      }
+      const page = link.dataset.refPage?.trim();
+      const label = link.dataset.refLabel?.trim() || link.textContent?.trim() || '引用内容';
+      return page ? `${page} · ${label}` : label;
+    }
+
+    function canExpandInline(link: HTMLAnchorElement): boolean {
+      if (isFootnoteLink(link)) return false;
+      const kind = link.dataset.refKind ?? '';
+      if (NON_INLINE_KINDS.has(kind)) return false;
+      // Check nesting depth
+      let depth = 0;
+      let cur: HTMLElement | null = link.parentElement;
+      while (cur) {
+        if (cur.classList.contains('eb-transclude-card')) depth += 1;
+        cur = cur.parentElement;
+      }
+      return depth < MAX_TRANSCLUDE_DEPTH;
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. Hover Popover Positioning & Lifecycle
+    // ------------------------------------------------------------------------
+    function positionPopover(link: HTMLAnchorElement) {
+      const rect = link.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 14;
+      const gap = 10;
+
+      // Temporarily ensure measurable size
+      const maxWidth = popover.classList.contains('eb-ref-popover--footnote') ? 420 : 540;
+      const popWidth = Math.min(maxWidth, vw - margin * 2);
+      popover.style.width = `${popWidth}px`;
+      const popRect = popover.getBoundingClientRect();
+      const popHeight = Math.min(popRect.height || 260, vh * 0.56);
+
+      // Horizontal clamp centered around trigger
+      let left = rect.left + rect.width / 2 - popWidth / 2;
+      left = Math.max(margin, Math.min(left, vw - popWidth - margin));
+
+      // Prefer below if enough space, else above, else whichever side has more room
+      const spaceBelow = vh - rect.bottom - gap - margin;
+      const spaceAbove = rect.top - gap - margin;
+      let top: number;
+      if (spaceBelow >= popHeight || spaceBelow >= spaceAbove) {
+        top = Math.min(rect.bottom + gap, vh - popHeight - margin);
+      } else {
+        top = Math.max(margin, rect.top - popHeight - gap);
+      }
+
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
+    }
+
+    function hidePopover(restoreFocus = false) {
+      const prevLink = activeHoverLink;
+      const wasPinned = popoverPinned;
+      if (wasPinned && prevLink) {
+        prevLink.setAttribute('aria-expanded','false');
+        prevLink.removeAttribute('aria-controls');
+      }
+      clearTimers();
+      popover.hidden = true;
+      popover.classList.remove('is-open', 'eb-ref-popover--footnote');
+      popoverPinned = false;
+      activeHoverLink = null;
+      if (restoreFocus && wasPinned && prevLink && prevLink.isConnected) {
+        prevLink.focus();
+      }
+    }
+
+    function scheduleHidePopover() {
+      if (popoverPinned) return;
+      if (closeTimer !== null) window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        hidePopover();
+      }, HOVER_CLOSE_DELAY_MS);
+    }
+
+    async function showPopoverFor(link: HTMLAnchorElement, opts?: { pinned?: boolean }) {
+      // Suppress redundant hover popover if already expanded inline
+      if (expandedByLink.has(link)) return;
+
+      const parsed = parseRefUrl(link);
+      if (!parsed) return;
+
+      const isFn = isFootnoteLink(link);
+      const pinned = Boolean(opts?.pinned);
+      if (pinned) {
+        clearTimers();
+        if (popoverPinned && activeHoverLink !== link) hidePopover();
+        link.setAttribute('aria-expanded','true');
+        link.setAttribute('aria-controls',popover.id);
+      }
+      const token = ++popoverRenderToken;
+      activeHoverLink = link;
+      popoverPinned = pinned;
+
+      popover.classList.toggle('eb-ref-popover--footnote', isFn);
+      popover.setAttribute('aria-label', isFn ? '脚注预览' : '引用预览');
+      popoverMeta.textContent = formatMetaLabel(link);
+      popoverJumpLink.href = parsed.href;
+      popoverJumpLink.textContent = isFn ? '定位注脚 ↓' : '跳转原文 ↗';
+      popoverExpandBtn.hidden = !canExpandInline(link);
+      popoverCloseBtn.hidden = !pinned;
+
+      popoverBody.innerHTML = `<div class="eb-ref-loading">${isFn ? '正在加载脚注…' : '正在加载引用内容…'}</div>`;
+      popover.hidden = false;
+      popover.classList.add('is-open');
+      positionPopover(link);
+      if (pinned) popover.focus({preventScroll:true});
+
+      const content = await loadRefPreviewContent(link);
+      if (token !== popoverRenderToken || activeHoverLink !== link) return;
+
+      popoverBody.innerHTML = '';
+      if (content) {
+        popoverBody.appendChild(content);
+        if (pinned) {
+          announce(`已打开${formatMetaLabel(link)}预览`);
+        }
+      } else {
+        popoverBody.innerHTML = `<div class="eb-ref-loading">${
+          isFn ? '未找到对应脚注内容，请点击“定位注脚”。' : '无法预览该引用，请点击“跳转原文”。'
+        }</div>`;
+      }
+      // Reposition after real height is known
+      requestAnimationFrame(() => {
+        if (activeHoverLink === link && !popover.hidden) {
+          positionPopover(link);
+        }
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. Click-to-Expand Inline Transclusion
+    // ------------------------------------------------------------------------
+    function findInsertionHost(link: HTMLAnchorElement): { host: HTMLElement; appendInside: boolean } | null {
+      // Special containers where inserting after an inner inline/cell breaks structure
+      const envHeader = link.closest<HTMLElement>('.eb-env__header');
+      if (envHeader) {
+        const env = envHeader.closest<HTMLElement>('.eb-env');
+        if (env) return { host: env, appendInside: false };
+      }
+
+      const figcaption = link.closest<HTMLElement>('figcaption');
+      if (figcaption) {
+        const fig = figcaption.closest<HTMLElement>('figure');
+        if (fig) return { host: fig, appendInside: false };
+      }
+
+      const cell = link.closest<HTMLElement>('td, th');
+      if (cell) {
+        const tbl = cell.closest<HTMLElement>('.eb-table-wrap') ?? cell.closest<HTMLElement>('table');
+        if (tbl) return { host: tbl, appendInside: false };
+      }
+
+      const heading = link.closest<HTMLElement>('h1, h2, h3, h4, h5, h6');
+      if (heading) return { host: heading, appendInside: false };
+
+      const block = link.closest<HTMLElement>(
+        'p, .eb-equation, blockquote, dd, li',
+      );
+      if (!block) return null;
+
+      // Never place a <div> sibling directly inside <ul>/<ol>; append inside <li> instead
+      if (block.tagName === 'LI') {
+        return { host: block, appendInside: true };
+      }
+      return { host: block, appendInside: false };
+    }
+
+    function getOrCreateTray(host: HTMLElement, appendInside: boolean): HTMLElement {
+      if (appendInside) {
+        const existing = Array.from(host.children).find((c) =>
+          c.classList.contains('eb-transclude-tray'),
+        ) as HTMLElement | undefined;
+        if (existing) return existing;
+        const tray = document.createElement('div');
+        tray.className = 'eb-transclude-tray';
+        host.appendChild(tray);
+        return tray;
+      }
+
+      const next = host.nextElementSibling as HTMLElement | null;
+      if (next && next.classList.contains('eb-transclude-tray')) {
+        return next;
+      }
+      const tray = document.createElement('div');
+      tray.className = 'eb-transclude-tray';
+      host.insertAdjacentElement('afterend', tray);
+      return tray;
+    }
+
+    // Store the source on this history entry only. Several links may point to
+    // the same theorem, so the destination alone cannot identify the caller.
+    function sourceLinks() {
+      return Array.from(document.querySelectorAll<HTMLAnchorElement>('.eb-prose a.eb-ref'))
+        .filter(link => !link.closest('.eb-transclude-card'));
+    }
+
+    function rememberSource(event: MouseEvent, link: HTMLAnchorElement | null) {
+      if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const index = sourceLinks().indexOf(link);
+      if (index < 0 || link.pathname === location.pathname) return;
+      history.replaceState({ ...history.state, ebRefReturn: { index, href: link.href } }, '');
+    }
+
+    window.addEventListener('pageshow', (event) => {
+      const saved = history.state?.ebRefReturn;
+      if (!saved) return;
+      history.replaceState({ ...history.state, ebRefReturn: null }, '');
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+      if (!event.persisted && navigation?.type !== 'back_forward') return;
+      const source = sourceLinks()[saved.index];
+      if (source?.href !== saved.href) return;
+      source.focus({ preventScroll: true });
+      requestAnimationFrame(() => {
+        if (document.activeElement === source) source.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+    });
+
+    function collapseInline(link: HTMLAnchorElement) {
+      const card = expandedByLink.get(link);
+      if (!card) return;
+      const tray = card.parentElement;
+      const returnFocus = card.contains(document.activeElement);
+      card.remove();
+      expandedByLink.delete(link);
+      link.classList.remove('is-expanded');
+      link.setAttribute('aria-expanded', 'false');
+      link.removeAttribute('aria-controls');
+      if (tray && tray.classList.contains('eb-transclude-tray') && tray.children.length === 0) {
+        tray.remove();
+      }
+      if (returnFocus) link.focus();
+      announce(`已收起${formatMetaLabel(link)}`);
+    }
+
+    async function toggleInlineTransclusion(link: HTMLAnchorElement, keyboard = false) {
+      hidePopover();
+
+      if (expandedByLink.has(link)) {
+        collapseInline(link);
+        return;
+      }
+
+      const parsed = parseRefUrl(link);
+      const targetSlot = findInsertionHost(link);
+      if (!parsed || !targetSlot) {
+        window.location.href = link.href;
+        return;
+      }
+
+      const tray = getOrCreateTray(targetSlot.host, targetSlot.appendInside);
+      const cardId = `eb-tr-${++linkSeq}`;
+
+      const card = document.createElement('aside');
+      card.className = 'eb-transclude-card';
+      card.id = cardId;
+      card.tabIndex = -1;
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !popover.hidden) return;
+        event.preventDefault();
+        event.stopPropagation();
+        collapseInline(link);
+      });
+      card.setAttribute('aria-label', `展开引用：${formatMetaLabel(link)}`);
+
+      const bar = document.createElement('div');
+      bar.className = 'eb-transclude-card__bar';
+
+      const meta = document.createElement('span');
+      meta.className = 'eb-transclude-card__meta';
+      meta.textContent = `引用 · ${formatMetaLabel(link)}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'eb-transclude-card__actions';
+
+      const jump = document.createElement('a');
+      jump.className = 'eb-transclude-card__btn';
+      jump.href = parsed.href;
+      jump.textContent = '跳转原文 ↗';
+      jump.addEventListener('click', event => rememberSource(event, link));
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'eb-transclude-card__btn eb-transclude-card__btn--close';
+      closeBtn.setAttribute('aria-label', '收起引用');
+      closeBtn.textContent = '收起 ×';
+      closeBtn.addEventListener('click', () => collapseInline(link));
+
+      actions.append(jump, closeBtn);
+      bar.append(meta, actions);
+
+      const body = document.createElement('div');
+      body.className = 'eb-transclude-card__body';
+      body.innerHTML = '<div class="eb-ref-loading">正在加载引用内容…</div>';
+
+      card.append(bar, body);
+      tray.appendChild(card);
+
+      expandedByLink.set(link, card);
+      link.classList.add('is-expanded');
+      link.setAttribute('aria-expanded', 'true');
+      link.setAttribute('aria-controls', cardId);
+      if (keyboard) card.focus();
+
+      const content = await loadRefPreviewContent(link);
+      if (expandedByLink.get(link) !== card || !card.isConnected) return;
+
+      body.innerHTML = '';
+      if (content) {
+        body.appendChild(content);
+        announce(`已展开引用：${formatMetaLabel(link)}`);
+      } else {
+        body.innerHTML = '<div class="eb-ref-loading">未能加载该引用块，请点击右上角“跳转原文”。</div>';
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. Delegated Event Wiring (works recursively inside cloned cards too!)
+    // ------------------------------------------------------------------------
+    document.addEventListener(
+      'pointerover',
+      (e) => {
+        if (e.pointerType !== 'mouse' || popoverPinned) return;
+        const target = e.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>(TRIGGER_SELECTOR);
+        if (!link) return;
+        // Do not trigger hover popovers inside the popover itself (click expands/jumps cleanly)
+        if (popover.contains(link)) return;
+        if (expandedByLink.has(link)) return;
+
+        if (closeTimer !== null) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        if (activeHoverLink === link && !popover.hidden) return;
+
+        if (openTimer !== null) window.clearTimeout(openTimer);
+        const delay = isFootnoteLink(link) ? HOVER_OPEN_DELAY_FN_MS : HOVER_OPEN_DELAY_MS;
+        openTimer = window.setTimeout(() => {
+          showPopoverFor(link, { pinned: false });
+        }, delay);
+      },
+      true,
+    );
+
+    document.addEventListener(
+      'pointerout',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const target = e.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>(TRIGGER_SELECTOR);
+        if (!link || popover.contains(link)) return;
+        const related = e.relatedTarget as Node | null;
+        if (related && (link.contains(related) || popover.contains(related))) return;
+
+        if (openTimer !== null) {
+          window.clearTimeout(openTimer);
+          openTimer = null;
+        }
+        if (!popover.hidden && activeHoverLink === link) {
+          scheduleHidePopover();
+        }
+      },
+      true,
+    );
+
+    popover.addEventListener('pointerenter', () => {
+      if (closeTimer !== null) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    });
+
+    popover.addEventListener('pointerleave', (e) => {
+      const related = e.relatedTarget as Node | null;
+      if (related && activeHoverLink && activeHoverLink.contains(related)) return;
+      scheduleHidePopover();
+    });
+
+    popoverExpandBtn.addEventListener('click', () => {
+      if (activeHoverLink) {
+        const link = activeHoverLink;
+        toggleInlineTransclusion(link);
+      }
+    });
+
+    popoverJumpLink.addEventListener('click', (event) => {
+      rememberSource(event, activeHoverLink);
+      hidePopover();
+    });
+
+    popoverCloseBtn.addEventListener('click', () => {
+      hidePopover(true);
+    });
+
+    // Click-to-expand inline transclusion on concrete blocks; click-to-preview on footnotes
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+      const link = target?.closest<HTMLAnchorElement>(TRIGGER_SELECTOR);
+      if (!link) {
+        if (!popover.hidden && !popover.contains(target)) {
+          hidePopover();
+        }
+        return;
+      }
+
+      // Clicking a nested <Ref> or footnote inside the hover popover navigates directly
+      if (popover.contains(link)) {
+        hidePopover();
+        return;
+      }
+
+      if (isFootnoteLink(link)) {
+        // Desktop user already reading hover popover and clicks `[n]` -> jump down to `#fn-n`
+        if (e.detail !== 0 && !popover.hidden && activeHoverLink === link && !popoverPinned) {
+          hidePopover();
+          return;
+        }
+        // Already pinned for this footnote -> toggle closed
+        if (!popover.hidden && activeHoverLink === link && popoverPinned) {
+          e.preventDefault();
+          hidePopover();
+          return;
+        }
+        // Mobile tap or direct click -> open pinned footnote popover
+        e.preventDefault();
+        showPopoverFor(link, { pinned: true });
+        return;
+      }
+
+      if (!canExpandInline(link)) {
+        hidePopover();
+        return; // chapter/section refs or max-depth refs navigate natively
+      }
+
+      e.preventDefault();
+      // Firefox can report a click count of one for Enter on a focused link.
+      toggleInlineTransclusion(link, e.detail === 0 || link.matches(':focus-visible'));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !popover.hidden) {
+        hidePopover(true);
+      } else if (e.key === 'Tab' && popoverPinned && !popover.hidden) {
+        const items = Array.from(popover.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]'))
+          .filter(el => el.getClientRects().length);
+        const first = items[0], last = items.at(-1);
+        if (!first || !last) return;
+        if ((e.shiftKey && (document.activeElement === first || document.activeElement === popover)) ||
+            (!e.shiftKey && document.activeElement === last)) {
+          e.preventDefault();
+          hidePopover(true);
+        }
+      }
+    });
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!popover.hidden && activeHoverLink) {
+          const rect = activeHoverLink.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > window.innerHeight) {
+            hidePopover();
+          } else {
+            positionPopover(activeHoverLink);
+          }
+        }
+      },
+      { passive: true },
+    );
+  })();
+</script>

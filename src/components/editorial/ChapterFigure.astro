@@ -1,0 +1,32 @@
+---
+import { toDomAnchor } from '@eb/book-core';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+
+export interface Props {
+  id?: string;
+  rawLabel?: string;
+  src: string;
+  caption?: string;
+  credit?: string;
+  alt?: string;
+}
+
+const { id, rawLabel, src, caption, credit, alt } = Astro.props;
+const domId = id ? toDomAnchor(id) : rawLabel ? toDomAnchor(rawLabel) : undefined;
+const hasCaptionSlot = Astro.slots.has('caption');
+const captionHtml = !hasCaptionSlot && caption ? renderInlineMathHtml(caption) : '';
+const hasCaption = hasCaptionSlot || Boolean(captionHtml);
+const imgAlt = alt ?? caption ?? '章节题图';
+---
+
+<figure id={domId} class="eb-chapter-figure">
+  <div class="eb-chapter-figure__frame">
+    <img src={src} alt={imgAlt} loading="eager" fetchpriority="high" decoding="async" />
+    {credit && <span class="eb-chapter-figure__credit">{credit}</span>}
+  </div>
+  {hasCaption && (
+    <figcaption class="eb-chapter-figure__caption">
+      {hasCaptionSlot ? <slot name="caption" /> : <span set:html={captionHtml} />}
+    </figcaption>
+  )}
+</figure>

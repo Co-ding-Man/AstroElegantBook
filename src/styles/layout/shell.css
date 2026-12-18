@@ -1,0 +1,171 @@
+/* =========================================================
+ * 2. Three-Column Book Shell & Mobile Drawer
+ * ========================================================= */
+.eb-book-shell {
+  max-width: 1520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100vh - var(--eb-topbar-height));
+}
+
+.eb-sidebar-col,
+.eb-toc-col {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .eb-book-shell {
+    grid-template-columns: var(--eb-sidebar-width) minmax(0, 1fr);
+  }
+
+  .eb-sidebar-col {
+    display: block;
+    border-right: 1px solid var(--eb-color-border-subtle);
+    background: var(--eb-color-surface-subtle);
+  }
+}
+
+@media (min-width: 1280px) {
+  .eb-book-shell {
+    grid-template-columns: var(--eb-sidebar-width) minmax(0, 1fr) var(--eb-toc-width);
+  }
+
+  .eb-toc-col {
+    display: block;
+  }
+}
+
+/* Focus Reading Mode: collapse sidebars and center prose comfortably */
+:root[data-focus-mode='true'] .eb-book-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-focus-mode='true'] .eb-sidebar-col,
+:root[data-focus-mode='true'] .eb-toc-col {
+  display: none;
+}
+
+:root[data-focus-mode='true'] .eb-main-col {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.eb-sidebar-sticky,
+.eb-toc-sticky {
+  position: sticky;
+  top: var(--eb-topbar-height);
+  max-height: calc(100vh - var(--eb-topbar-height));
+  overflow-y: auto;
+  padding: var(--eb-space-5) var(--eb-space-3);
+}
+
+.eb-main-col {
+  min-width: 0;
+  padding: var(--eb-space-4);
+}
+
+@media (min-width: 768px) {
+  .eb-main-col {
+    padding: var(--eb-space-6) var(--eb-space-8);
+  }
+}
+
+.eb-paper {
+  max-width: calc(var(--eb-layout-content-max) + 5rem);
+  margin: 0 auto;
+  padding: var(--eb-space-6) var(--eb-space-5);
+  background: var(--eb-color-page-bg);
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-lg);
+  box-shadow: var(--eb-shadow-sm);
+}
+
+@media (min-width: 768px) {
+  .eb-paper {
+    padding: var(--eb-space-10) var(--eb-space-10);
+  }
+}
+
+.eb-article-header {
+  margin-bottom: var(--eb-space-8);
+  padding-bottom: var(--eb-space-5);
+  border-bottom: 2px solid var(--eb-color-border-subtle);
+}
+
+.eb-article-eyebrow {
+  margin: 0 0 var(--eb-space-2);
+  font-size: var(--eb-text-sm);
+  font-weight: 600;
+  color: var(--eb-env-definition-border);
+  letter-spacing: 0.05em;
+}
+
+.eb-article-title {
+  margin: 0;
+  font-family: var(--eb-font-serif);
+  font-size: clamp(1.7rem, 2vw + 1rem, 2.25rem);
+  line-height: 1.28;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-article-lead {
+  margin: var(--eb-space-3) 0 0;
+  color: var(--eb-color-muted-fg);
+  font-size: var(--eb-text-base);
+}
+
+.eb-page-anchor {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Mobile Sidebar Drawer */
+.eb-mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.eb-mobile-drawer[hidden] {
+  display: none;
+}
+
+.eb-mobile-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(15 23 42 / 0.52);
+  backdrop-filter: blur(2px);
+}
+
+.eb-mobile-drawer__panel {
+  position: relative;
+  width: min(85vw, 310px);
+  height: 100%;
+  background: var(--eb-color-page-bg);
+  border-right: 1px solid var(--eb-color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--eb-shadow-lg);
+}
+
+.eb-mobile-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--eb-space-3) var(--eb-space-4);
+  border-bottom: 1px solid var(--eb-color-border-subtle);
+}
+
+.eb-mobile-drawer__title {
+  font-family: var(--eb-font-serif);
+  font-weight: 700;
+}
+
+.eb-mobile-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--eb-space-3);
+}

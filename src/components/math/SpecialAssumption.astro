@@ -1,0 +1,24 @@
+---
+import MathEnvBase from './MathEnvBase.astro';
+
+export interface Props {
+  id?: string;
+  rawLabel?: string;
+  title?: string;
+  label?: string;
+}
+
+const { label = '以下假设在本章中总是成立', ...rest } = Astro.props;
+const hasTitleSlot = Astro.slots.has('title');
+---
+
+{hasTitleSlot ? (
+  <MathEnvBase kind="special" label={label} showNumber={false} autoNumber={false} {...rest}>
+    <Fragment slot="title"><slot name="title" /></Fragment>
+    <slot />
+  </MathEnvBase>
+) : (
+  <MathEnvBase kind="special" label={label} showNumber={false} autoNumber={false} {...rest}>
+    <slot />
+  </MathEnvBase>
+)}

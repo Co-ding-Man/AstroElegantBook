@@ -1,0 +1,147 @@
+---
+import { bookBase } from '@eb/book-core';
+import type { BookSemanticBundle } from '@eb/book-core';
+import PublicationInfo from './PublicationInfo.astro';
+import ContinueReading from './ContinueReading.astro';
+import BookLayout from '../../layouts/BookLayout.astro';
+import BookToc from './BookToc.astro';
+import CoverEquation from './CoverEquation.astro';
+
+export interface Props {
+  bundle: BookSemanticBundle;
+  isStandaloneHome?: boolean;
+}
+
+const { bundle, isStandaloneHome = false } = Astro.props;
+const { bookId, config, manifest, indices } = bundle;
+const pub = config.publication;
+const readablePages = manifest.pages.filter((p) => p.role !== 'cover');
+const firstPage = readablePages[0];
+const firstChapterPage = manifest.parts[0]?.chapters[0]?.chapterPage ?? manifest.parts[0]?.chapters[0]?.pages[0];
+
+const descText =
+  config.description && config.punctuationStyle === 'cn-dot'
+    ? config.description.replace(/。/g, '．')
+    : config.description;
+
+const pageHeadings = [
+  ...(pub ? [{ depth: 2, slug: 'colophon', text: '版权与官方资源' }] : []),
+  { depth: 2, slug: 'toc', text: '全书目录' },
+];
+---
+
+<BookLayout
+  manifest={manifest}
+  pageTitle={config.title}
+  description={config.description}
+  activeSpecialPage="cover"
+  showHeaderTitle={false}
+  searchable={false}
+  headings={pageHeadings}
+>
+  <section class="eb-pub-hero">
+    <div class="eb-pub-hero__content">
+      <div class="eb-pub-hero__upper">
+        {(pub?.editionLabel || pub?.license) && (
+          <div class="eb-pub-hero__kicker-row">
+            {pub?.editionLabel && (
+              <span class="eb-pub-hero__edition">{pub.editionLabel}</span>
+            )}
+            {pub?.license && (
+              <a
+                href={pub.licenseUrl ?? '#colophon'}
+                class="eb-pub-hero__license-pill"
+                target={pub.licenseUrl ? '_blank' : undefined}
+                rel={pub.licenseUrl ? 'noopener noreferrer' : undefined}
+              >
+                {pub.license}
+              </a>
+            )}
+          </div>
+        )}
+
+        {config.subtitle && <p class="eb-pub-hero__subtitle">{config.subtitle}</p>}
+        <hr class="eb-pub-hero__rule" />
+        <h1 class="eb-pub-hero__title">{config.title}</h1>
+      </div>
+
+      <div class="eb-pub-hero__lower">
+        <dl class="eb-pub-hero__credits">
+          {config.authors.length > 0 && (
+            <div class="eb-pub-hero__credit-row">
+              <dt>作者</dt>
+              <dd>{config.authors.join('、')}</dd>
+            </div>
+          )}
+          {config.translators && config.translators.length > 0 && (
+            <div class="eb-pub-hero__credit-row">
+              <dt>译者</dt>
+              <dd>{config.translators.join('　')}</dd>
+            </div>
+          )}
+        </dl>
+
+        {descText && <p class="eb-pub-hero__desc">{descText}</p>}
+
+        <CoverEquation config={config} />
+
+        <div class="eb-pub-hero__actions">
+          <ContinueReading bookId={bookId} />
+          {firstPage && (
+            <a href={firstPage.route} class="eb-btn eb-btn--primary">
+              开始阅读
+            </a>
+          )}
+          {firstChapterPage && firstChapterPage.pageId !== firstPage?.pageId && (
+            <a href={firstChapterPage.route} class="eb-btn eb-btn--secondary">
+              第 1 章 · {firstChapterPage.title}
+            </a>
+          )}
+          <a href="#toc" class="eb-btn eb-btn--ghost">
+            浏览目录 ↓
+          </a>
+          <a href={`${bookBase(bookId)}index-terms/`} class="eb-btn eb-btn--ghost">
+            主索引（{indices.main.length}）
+          </a>
+          <a href={`${bookBase(bookId)}index-symbols/`} class="eb-btn eb-btn--ghost">
+            符号索引（{indices.symbol.length}）
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {isStandaloneHome && (
+    <section class="eb-pub-features" aria-label="网页版阅读特色">
+      <div class="eb-pub-feature">
+        <div class="eb-pub-feature__title">引用即看 · 原地展开</div>
+        <p class="eb-pub-feature__desc">
+          悬停任意定理、定义或公式编号即可浮出预览，点击可在当前段落下原地展开对照，无需打断阅读节奏。
+        </p>
+      </div>
+      <div class="eb-pub-feature">
+        <div class="eb-pub-feature__title">全文检索 · 拼音与符号索引</div>
+        <p class="eb-pub-feature__desc">
+          按 <kbd>Ctrl K</kbd> 即时检索全书内容，并配按汉语拼音首字母分组的主索引与数学符号索引。
+        </p>
+      </div>
+      <div class="eb-pub-feature">
+        <div class="eb-pub-feature__title">舒适排版 · 自由调节</div>
+        <p class="eb-pub-feature__desc">
+          支持顶栏 <strong>Aa</strong> 字号缩放、黑体与思源宋体切换、深色护眼模式及移动端自适应阅读。
+        </p>
+      </div>
+    </section>
+  )}
+
+  <PublicationInfo config={config} />
+
+  <div id="toc" class="eb-toc-anchor-wrap">
+    <BookToc
+      manifest={manifest}
+      mainIndexCount={indices.main.length}
+      symbolIndexCount={indices.symbol.length}
+    />
+  </div>
+
+</BookLayout>

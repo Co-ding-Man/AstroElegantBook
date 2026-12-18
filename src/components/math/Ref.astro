@@ -1,0 +1,112 @@
+---
+import { bookOptions } from '../../lib/bookOptions';
+import { lookupXRefTarget } from '../../lib/bookRuntime';
+import { renderInlineMathHtml, stripLatexForPlainText } from '../../lib/katexInline';
+
+export interface Props {
+  target?: string;
+  id?: string;
+  variant?: 'number' | 'full' | 'paren' | 'title' | 'pageref';
+}
+
+const { target: targetProp, id, variant = 'number' } = Astro.props;
+const lookupKey = targetProp ?? id;
+const ctx = Astro.locals.bookContext;
+const resolved = ctx ? lookupXRefTarget(ctx.bundle, lookupKey) : undefined;
+const hasCustomSlot = Astro.slots.has('default');
+
+let displayText = '';
+let href = '';
+let tooltip = '';
+
+if (resolved) {
+  const isSamePage = ctx && resolved.pageId === ctx.pageId;
+  href = isSamePage ? `#${resolved.anchor}` : `${resolved.route}#${resolved.anchor}`;
+
+  const num = resolved.number;
+  if (variant === 'title' || variant === 'pageref') {
+    if (resolved.kind === 'chapter') {
+      displayText = num
+        ? resolved.title
+          ? `第 ${num} 章（${resolved.title}）`
+          : `第 ${num} 章`
+        : resolved.title ?? resolved.kindLabel;
+    } else if (resolved.kind === 'section') {
+      displayText = num
+        ? resolved.title
+          ? `第 ${num} 节（${resolved.title}）`
+          : `第 ${num} 节`
+        : resolved.title ?? resolved.kindLabel;
+    } else {
+      displayText = num ? `${resolved.kindLabel} ${num}` : resolved.title ?? resolved.kindLabel;
+    }
+  } else if (variant === 'full') {
+    if (resolved.kind === 'chapter' && num) {
+      displayText = `第 ${num} 章`;
+    } else if (resolved.kind === 'section') {
+      displayText = num ? `第 ${num} 节` : resolved.title ?? resolved.kindLabel;
+    } else {
+      displayText = num ? `${resolved.kindLabel} ${num}` : resolved.title ?? resolved.kindLabel;
+    }
+  } else if (variant === 'paren') {
+    displayText = num ? `(${num})` : `(${resolved.kindLabel})`;
+  } else {
+    displayText = num ?? resolved.title ?? resolved.kindLabel;
+  }
+
+  const compactHeaders = bookOptions(ctx?.bookId).compactHeaders;
+  const labelDesc =
+    resolved.kind === 'chapter' && num
+      ? `第 ${num} 章`
+      : resolved.kind === 'section' && num
+        ? `第 ${num} 节`
+        : num
+          ? compactHeaders && resolved.kind === 'theorem'
+            ? num
+            : `${resolved.kindLabel} ${num}`
+          : resolved.kindLabel;
+  const plainTitle = stripLatexForPlainText(resolved.title);
+  tooltip = plainTitle ? `${labelDesc}：${plainTitle}` : labelDesc;
+}
+
+const targetPageNode = resolved && ctx ? ctx.bundle.manifest.byPageId[resolved.pageId] : undefined;
+const refSourcePage =
+  resolved && ctx && resolved.pageId === ctx.pageId
+    ? '本页'
+    : targetPageNode
+      ? targetPageNode.role === 'exercises'
+        ? targetPageNode.section
+          ? `习题 ${targetPageNode.section}`
+          : targetPageNode.title
+        : targetPageNode.section ??
+          (targetPageNode.chapter !== undefined
+            ? `第 ${targetPageNode.chapter} 章`
+            : stripLatexForPlainText(targetPageNode.title))
+      : '';
+
+const displayHtml = !hasCustomSlot && displayText.includes('$') ? renderInlineMathHtml(displayText) : '';
+---
+
+{resolved ? (
+  <a
+    href={href}
+    class="eb-ref"
+    aria-label={tooltip}
+    aria-haspopup={resolved.kind !== 'chapter' && resolved.kind !== 'section' ? 'dialog' : undefined}
+    data-ref-kind={resolved.kind}
+    data-ref-label={tooltip}
+    data-ref-page={refSourcePage}
+  >
+    {hasCustomSlot ? (
+      <slot />
+    ) : displayHtml ? (
+      <Fragment set:html={displayHtml} />
+    ) : (
+      displayText
+    )}
+  </a>
+) : (
+  <span class="eb-ref-missing" title={`未解析的引用：${lookupKey ?? '(empty)'}`}>
+    ??
+  </span>
+)}

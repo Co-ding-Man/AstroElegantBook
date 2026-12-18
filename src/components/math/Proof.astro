@@ -1,0 +1,24 @@
+---
+import MathEnvBase from './MathEnvBase.astro';
+
+export interface Props {
+  id?: string;
+  rawLabel?: string;
+  title?: string;
+  qed?: boolean;
+}
+
+const { qed = true, ...rest } = Astro.props;
+const hasTitleSlot = Astro.slots.has('title');
+---
+
+{hasTitleSlot ? (
+  <MathEnvBase kind="proof" showNumber={false} autoNumber={false} qed={qed} {...rest}>
+    <Fragment slot="title"><slot name="title" /></Fragment>
+    <slot />
+  </MathEnvBase>
+) : (
+  <MathEnvBase kind="proof" showNumber={false} autoNumber={false} qed={qed} {...rest}>
+    <slot />
+  </MathEnvBase>
+)}

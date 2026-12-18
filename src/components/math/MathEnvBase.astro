@@ -1,0 +1,136 @@
+---
+import IconChevronDown from '@lucide/astro/icons/chevron-down';
+import { bookOptions } from '../../lib/bookOptions';
+import { KIND_DISPLAY_LABELS, toDomAnchor, type MathEnvKind } from '@eb/book-core';
+import { resolveMathEnvTarget } from '../../lib/bookRuntime';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+import Permalink from '../book/Permalink.astro';
+
+export interface Props {
+  kind: MathEnvKind;
+  id?: string;
+  rawLabel?: string;
+  number?: string;
+  autoNumber?: boolean;
+  title?: string;
+  label?: string;
+  showNumber?: boolean;
+  qed?: boolean;
+}
+
+const {
+  kind,
+  id,
+  rawLabel,
+  number: manualNumber,
+  autoNumber,
+  title,
+  label,
+  showNumber = true,
+  qed = true,
+} = Astro.props;
+
+const ctx = Astro.locals.bookContext;
+const target = resolveMathEnvTarget(ctx, kind, id, rawLabel);
+
+const anchor =
+  target?.anchor ??
+  (id ? toDomAnchor(id) : rawLabel ? toDomAnchor(rawLabel) : undefined);
+
+const resolvedNumber =
+  manualNumber !== undefined && manualNumber.trim() !== ''
+    ? manualNumber.trim()
+    : showNumber && autoNumber !== false
+      ? target?.number
+      : undefined;
+
+const kindLabel = label ?? target?.kindLabel ?? KIND_DISPLAY_LABELS[kind];
+const hasTitleSlot = Astro.slots.has('title');
+const titleHtml = !hasTitleSlot && title ? renderInlineMathHtml(title) : '';
+const hasTitle = hasTitleSlot || Boolean(titleHtml);
+
+const isProof = kind === 'proof';
+const compactHeaders = bookOptions(ctx?.bookId).compactHeaders;
+
+let badgeText = resolvedNumber ? `${kindLabel} ${resolvedNumber}` : kindLabel;
+let showHeader = true;
+
+if (compactHeaders && !isProof) {
+  if (kind === 'theorem') {
+    // omits "定理" in theorem box headers: only number + title (e.g. "1.3  复数的算术性质")
+    badgeText = resolvedNumber ?? (hasTitle ? '' : kindLabel);
+  } else if (kind === 'stepbox') {
+    // stepbox has no header bar when untitled
+    showHeader = hasTitle;
+    badgeText = hasTitle ? `${kindLabel}：` : '';
+  } else if (kind === 'special' || kind === 'remark' || kind === 'hint') {
+    badgeText = hasTitle ? `${kindLabel}：` : kindLabel;
+  } else {
+    // definition, notation, example, lemma, proposition, corollary, axiom, postulate:
+    // "1.1 定义：复数", "1.15 记号：0", "1.20 例：子空间"
+    badgeText = resolvedNumber
+      ? `${resolvedNumber}\u2002${kindLabel}${hasTitle ? '：' : ''}`
+      : `${kindLabel}${hasTitle ? '：' : ''}`;
+  }
+}
+
+const anchorLabel = resolvedNumber ? `${kindLabel} ${resolvedNumber}` : kindLabel;
+const headerId = anchor && (isProof || showHeader) ? `${anchor}-heading` : undefined;
+const navigable = compactHeaders && ['theorem','definition','lemma','corollary','proposition'].includes(kind);
+const Header = navigable ? 'div' : 'header';
+---
+
+{isProof ? (
+  <section id={anchor} tabindex="-1" class="eb-env eb-env--proof" data-env-kind="proof" aria-labelledby={headerId}>
+    <div class="eb-proof__header">
+      <span id={headerId} class="eb-proof__label" role="heading" aria-level="3">
+        {kindLabel}
+        {hasTitle && (
+          <span class="eb-proof__title">
+            （{hasTitleSlot ? <slot name="title" /> : <span set:html={titleHtml} />}）
+          </span>
+        )}
+      </span>
+      <button
+        type="button"
+        class="eb-proof__toggle"
+        data-proof-toggle
+        aria-expanded="true"
+        aria-controls={anchor ? `${anchor}-body` : undefined}
+        aria-label="折叠证明"
+      >
+        <IconChevronDown class="eb-proof__toggle-icon" size="13" stroke-width="2" aria-hidden="true" focusable="false" />
+      </button>
+      {anchor && (
+        <Permalink class="eb-env__anchor" anchor={anchor} label={anchorLabel} />
+      )}
+    </div>
+    <div id={anchor ? `${anchor}-body` : undefined} class="eb-env__body eb-proof__body">
+      <slot />
+      {qed && <span class="eb-proof__qed" aria-label="证毕" title="证毕">■</span>}
+    </div>
+  </section>
+) : (
+  <section id={anchor} tabindex="-1" class={`eb-env eb-env--${kind}`} data-env-kind={kind} aria-labelledby={headerId}>
+    {showHeader && (
+      <Header id={headerId} class="eb-env__header" role={navigable ? 'heading' : undefined} aria-level={navigable ? '3' : undefined}>
+        {compactHeaders && kind === 'theorem' && <span class="eb-sr-only">{kindLabel}</span>}
+        {badgeText && <span class="eb-env__badge">{badgeText}</span>}
+        {hasTitle && (
+          <span class="eb-env__title">
+            {hasTitleSlot ? <slot name="title" /> : <span set:html={titleHtml} />}
+          </span>
+        )}
+        {anchor && !compactHeaders && (
+          <Permalink class="eb-env__anchor" anchor={anchor} label={anchorLabel} />
+        )}
+      </Header>
+    )}
+    {anchor && compactHeaders && (
+      <Permalink class="eb-env__anchor eb-env__anchor--corner" anchor={anchor} label={anchorLabel} />
+    )}
+    <div class="eb-env__body">
+      <slot />
+    </div>
+  </section>
+)}

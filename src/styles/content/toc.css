@@ -1,0 +1,155 @@
+/* BookToc (Cover Page Hierarchical ToC) */
+.eb-book-toc__header {
+  margin-bottom: var(--eb-space-6);
+}
+
+.eb-book-toc__kicker {
+  margin: 0;
+  font-family: var(--eb-font-mono);
+  font-size: var(--eb-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-book-toc__heading {
+  margin: var(--eb-space-1) 0 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.eb-book-toc__group,
+.eb-book-toc__part {
+  margin-bottom: var(--eb-space-6);
+}
+
+.eb-book-toc__group-title,
+.eb-book-toc__part-title {
+  margin: 0 0 var(--eb-space-3) !important;
+  font-family: var(--eb-font-serif);
+  font-size: 1.05rem !important;
+  color: var(--eb-color-muted-fg) !important;
+}
+
+.eb-book-toc__chapters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eb-space-5);
+}
+
+.eb-book-toc__chapter {
+  padding: var(--eb-space-4);
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+}
+
+.eb-book-toc__chapter-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eb-space-3);
+  margin-bottom: var(--eb-space-3);
+}
+
+.eb-book-toc__chapter-num {
+  font-family: var(--eb-font-mono);
+  font-size: var(--eb-text-xs);
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-env-theorem-bg);
+  color: var(--eb-env-theorem-title);
+}
+
+.eb-book-toc__chapter-link,
+.eb-book-toc__chapter-name {
+  font-family: var(--eb-font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--eb-color-page-fg) !important;
+  text-decoration: none !important;
+}
+
+.eb-book-toc__chapter-link:hover {
+  color: var(--eb-color-link) !important;
+}
+
+.eb-book-toc__list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid;
+  gap: var(--eb-space-2);
+}
+
+.eb-book-toc__item {
+  margin: 0 !important;
+}
+
+.eb-book-toc__link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--eb-space-3);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-color-page-bg);
+  border: 1px solid var(--eb-color-border-subtle);
+  text-decoration: none !important;
+  color: var(--eb-color-page-fg) !important;
+  transition: border-color 0.15s ease;
+}
+
+.eb-book-toc__link:hover {
+  border-color: var(--eb-env-theorem-border);
+}
+
+.eb-book-toc__sec,
+.eb-book-toc__badge {
+  font-family: var(--eb-font-mono);
+  font-size: 0.82rem;
+  color: var(--eb-color-muted-fg);
+  min-width: 2.2rem;
+}
+
+.eb-book-toc__title {
+  font-family: var(--eb-font-serif);
+  font-weight: 500;
+}
+
+.eb-book-toc__desc {
+  margin-left: auto;
+  font-size: var(--eb-text-xs);
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-book-toc__index-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--eb-space-3);
+}
+
+.eb-book-toc__index-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--eb-space-3) var(--eb-space-4);
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+  text-decoration: none !important;
+  color: var(--eb-color-page-fg) !important;
+}
+
+.eb-book-toc__index-card:hover {
+  border-color: var(--eb-env-definition-border);
+}
+
+.eb-book-toc__index-title {
+  font-family: var(--eb-font-serif);
+  font-weight: 700;
+}
+
+.eb-book-toc__index-count {
+  font-size: var(--eb-text-xs);
+  color: var(--eb-color-muted-fg);
+}

@@ -1,0 +1,27 @@
+/* Windows Forced Colors (High Contrast Mode) safe structural borders */
+@media (forced-colors: active) {
+  .eb-env,
+  .eb-env__header,
+  .eb-commentbox,
+  .eb-ref-popover,
+  .eb-transclude-card,
+  .eb-reader-settings__panel,
+  .eb-search-modal__dialog,
+  .eb-mobile-drawer__panel {
+    border: 1px solid CanvasText !important;
+  }
+
+  .eb-env--example {
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 2px solid CanvasText !important;
+    border-bottom: 3px solid CanvasText !important;
+  }
+
+  .eb-sidebar-link.is-active,
+  .eb-topbar__link.is-active,
+  .eb-reader-settings__opt.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

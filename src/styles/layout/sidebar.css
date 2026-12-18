@@ -1,0 +1,184 @@
+/* =========================================================
+ * 3. Sidebar Navigation & Right PageToc
+ * ========================================================= */
+.eb-sidebar-nav {
+  font-size: var(--eb-text-sm);
+}
+
+.eb-sidebar-nav__section {
+  margin-bottom: var(--eb-space-4);
+}
+
+.eb-sidebar-nav__heading {
+  padding: 0 var(--eb-space-2) var(--eb-space-1);
+  font-size: var(--eb-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-sidebar-nav__part {
+  padding: var(--eb-space-2) var(--eb-space-2) var(--eb-space-1);
+  font-family: var(--eb-font-serif);
+  font-weight: 700;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-sidebar-part-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.eb-sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eb-sidebar-list--nested {
+  margin-top: 2px;
+  padding-left: var(--eb-space-3);
+  border-left: 1px solid var(--eb-color-border-subtle);
+  margin-left: 0.65rem;
+}
+
+.eb-sidebar-chapter {
+  margin-bottom: var(--eb-space-2);
+}
+
+.eb-sidebar-chapter__summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--eb-radius-sm);
+  font-weight: 600;
+  color: var(--eb-color-page-fg);
+  user-select: none;
+}
+
+.eb-sidebar-chapter__summary::-webkit-details-marker {
+  display: none;
+}
+
+.eb-sidebar-chapter__summary:hover {
+  background: var(--eb-color-surface-muted);
+}
+
+.eb-sidebar-chapter__summary.is-active-group {
+  color: var(--eb-env-theorem-border);
+}
+
+.eb-sidebar-chapter__chevron {
+  display: inline-block;
+  font-size: 0.72rem;
+  color: var(--eb-color-muted-fg);
+  transition: transform 0.15s ease;
+}
+
+.eb-sidebar-chapter[open] > .eb-sidebar-chapter__summary .eb-sidebar-chapter__chevron {
+  transform: rotate(90deg);
+}
+
+.eb-sidebar-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.36rem 0.6rem;
+  border-radius: var(--eb-radius-sm);
+  color: var(--eb-color-muted-fg);
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.eb-sidebar-link:hover {
+  background: var(--eb-color-surface-muted);
+  color: var(--eb-color-page-fg);
+}
+
+.eb-sidebar-link.is-active {
+  background: color-mix(in srgb, var(--eb-env-definition-border) 14%, transparent);
+  color: var(--eb-env-definition-border);
+  font-weight: 600;
+}
+
+.eb-sidebar-link--cover {
+  justify-content: space-between;
+  background: var(--eb-color-page-bg);
+  border: 1px solid var(--eb-color-border-subtle);
+  color: var(--eb-color-page-fg);
+  font-weight: 600;
+}
+
+.eb-sidebar-link__tag,
+.eb-sidebar-link__badge {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-color-surface-muted);
+  color: var(--eb-color-muted-fg);
+  flex-shrink: 0;
+}
+
+.eb-sidebar-link__sec {
+  font-family: var(--eb-font-mono);
+  font-size: 0.78rem;
+  color: var(--eb-color-muted-fg);
+  flex-shrink: 0;
+}
+
+/* Right PageToc */
+.eb-page-toc {
+  font-size: 0.83rem;
+}
+
+.eb-page-toc__title {
+  font-size: var(--eb-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--eb-color-muted-fg);
+  margin-bottom: var(--eb-space-2);
+  padding-left: var(--eb-space-2);
+}
+
+.eb-page-toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--eb-color-border-subtle);
+}
+
+.eb-page-toc__item--d3 {
+  padding-left: var(--eb-space-3);
+}
+
+.eb-page-toc__item--d4 {
+  padding-left: var(--eb-space-5);
+}
+
+.eb-page-toc__link {
+  display: block;
+  padding: 0.28rem var(--eb-space-3);
+  color: var(--eb-color-muted-fg);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  margin-left: -1px;
+  line-height: 1.4;
+}
+
+.eb-page-toc__link:hover {
+  color: var(--eb-color-page-fg);
+}
+
+.eb-page-toc__link[aria-current] {
+  color: var(--eb-color-link);
+  border-left-color: currentColor;
+  font-weight: 600;
+}

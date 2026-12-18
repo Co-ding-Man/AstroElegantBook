@@ -1,0 +1,130 @@
+---
+import { bookBase } from '@eb/book-core';
+import type { BookManifest } from '@eb/book-core';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+
+export interface Props {
+  manifest: BookManifest;
+  mainIndexCount?: number;
+  symbolIndexCount?: number;
+}
+
+const { manifest, mainIndexCount = 0, symbolIndexCount = 0 } = Astro.props;
+const { bookId, frontmatterPages, parts, backmatterPages } = manifest;
+---
+
+<section class="eb-book-toc" aria-label="本书完整目录">
+  <header class="eb-book-toc__header">
+    <p class="eb-book-toc__kicker">Table of Contents</p>
+    <h2 class="eb-book-toc__heading">本书目录</h2>
+  </header>
+
+  {frontmatterPages.length > 0 && (
+    <div class="eb-book-toc__group">
+      <h3 class="eb-book-toc__group-title">前置内容</h3>
+      <ol class="eb-book-toc__list">
+        {frontmatterPages.map((page) => (
+          <li class="eb-book-toc__item">
+            <a href={page.route} class="eb-book-toc__link">
+              <span class="eb-book-toc__badge">序</span>
+              <span class="eb-book-toc__title" set:html={renderInlineMathHtml(page.title)} />
+              {page.description && <span class="eb-book-toc__desc">{page.description}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+
+  {parts.map((part) => (
+    <div class="eb-book-toc__part">
+      {part.part !== undefined && (
+        <h3 class="eb-book-toc__part-title">
+          {part.partPage ? (
+            <a href={part.partPage.route}>第 {part.part} 部分 · {part.partPage.title}</a>
+          ) : (
+            `第 ${part.part} 部分`
+          )}
+        </h3>
+      )}
+
+      <div class="eb-book-toc__chapters">
+        {part.chapters.map((ch) => (
+          <section class="eb-book-toc__chapter">
+            <div class="eb-book-toc__chapter-head">
+              {ch.chapter !== undefined && (
+                <span class="eb-book-toc__chapter-num">第 {ch.chapter} 章</span>
+              )}
+              {ch.chapterPage ? (
+                <a href={ch.chapterPage.route} class="eb-book-toc__chapter-link" set:html={renderInlineMathHtml(ch.chapterPage.title)} />
+              ) : (
+                <span class="eb-book-toc__chapter-name">章节内容</span>
+              )}
+            </div>
+
+            {ch.pages.length > 0 && (
+              <ol class="eb-book-toc__list">
+                {ch.pages.map((page) => (
+                  <li class="eb-book-toc__item">
+                    <a
+                      href={page.route}
+                      class={`eb-book-toc__link ${page.role === 'exercises' ? 'eb-book-toc__link--exercise' : ''}`}
+                    >
+                      {page.role === 'exercises' ? (
+                        <>
+                          <span class="eb-book-toc__sec eb-book-toc__sec--ex">习题</span>
+                          <span class="eb-book-toc__title">
+                            {page.section
+                              ? `第 ${page.section} 节习题`
+                              : page.chapter !== undefined
+                                ? `第 ${page.chapter} 章习题`
+                                : page.title}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span class="eb-book-toc__sec">{page.section ?? '§'}</span>
+                          <span class="eb-book-toc__title" set:html={renderInlineMathHtml(page.title)} />
+                        </>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+  ))}
+
+  {backmatterPages.length > 0 && (
+    <div class="eb-book-toc__group">
+      <h3 class="eb-book-toc__group-title">附录与后记</h3>
+      <ol class="eb-book-toc__list">
+        {backmatterPages.map((page) => (
+          <li class="eb-book-toc__item">
+            <a href={page.route} class="eb-book-toc__link">
+              <span class="eb-book-toc__badge">附</span>
+              <span class="eb-book-toc__title" set:html={renderInlineMathHtml(page.title)} />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+
+  <div class="eb-book-toc__group">
+    <h3 class="eb-book-toc__group-title">全书索引</h3>
+    <div class="eb-book-toc__index-cards">
+      <a href={`${bookBase(bookId)}index-terms/`} class="eb-book-toc__index-card">
+        <span class="eb-book-toc__index-title">主索引（术语表）</span>
+        <span class="eb-book-toc__index-count">{mainIndexCount} 条词条</span>
+      </a>
+      <a href={`${bookBase(bookId)}index-symbols/`} class="eb-book-toc__index-card">
+        <span class="eb-book-toc__index-title">符号索引</span>
+        <span class="eb-book-toc__index-count">{symbolIndexCount} 条符号</span>
+      </a>
+    </div>
+  </div>
+</section>

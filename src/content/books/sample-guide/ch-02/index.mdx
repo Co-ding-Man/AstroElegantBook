@@ -1,0 +1,16 @@
+---
+title: 最大公因数
+description: 在一张桌面上看见欧几里得算法。
+role: chapter
+chapter: 2
+label: page:2-0
+order: 20
+---
+
+<ChapterFigure src="/books/sample-guide/assets/cuts.svg" alt="长84宽30的长方形从左到右先划出两个边长30的正方形。余下的长方形上方划出一个边长24的正方形，下方恰好并排四个边长6的正方形。" caption="从左向右划去两大块，再从上向下划去一块。最后一条窄带给出了答案。" />
+
+图中有三种大小的正方形。它是一张计算草图，实际铺设时仍然只买一种尺寸的砖。
+
+最大的两个方块各能分成 $5\times5$ 块小砖，中间尺寸的方块能分成 $4\times4$ 块。连同窄带里的 $4$ 块，共有 $2\cdot25+16+4=70$ 块，正好与 <Ref target="ex:edge" variant="full" /> 的结果相同。
+
+接下来要弄清楚，为什么没有更省砖的方案？

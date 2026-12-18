@@ -1,0 +1,305 @@
+/*
+ * Base Typography & Reading Prose (.eb-prose)
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--eb-color-canvas-bg);
+  color: var(--eb-color-page-fg);
+  font-family: var(--eb-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--eb-color-canvas-bg);
+  color: var(--eb-color-page-fg);
+  line-height: var(--eb-line-height-normal);
+}
+
+a {
+  color: var(--eb-color-link);
+}
+
+a:hover {
+  color: var(--eb-color-link-hover);
+}
+
+/* Anchor scroll clearance for sticky topbar */
+[id] {
+  scroll-margin-top: calc(var(--eb-topbar-height) + 1.5rem);
+}
+
+/* Main Reading Prose */
+.eb-prose {
+  color: var(--eb-color-page-fg);
+  font-size: calc(var(--eb-text-base) * var(--eb-font-scale, 1));
+  line-height: var(--eb-line-height-relaxed);
+  line-break: strict;
+  hanging-punctuation: allow-end;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+}
+
+html[data-reading-font='serif'] .eb-prose,
+html[data-reading-font='serif'] .eb-env--example .eb-env__body,
+html[data-reading-font='serif'] .eb-proof__body {
+  font-family: var(--eb-font-serif);
+}
+
+html[data-reading-font='sans'] .eb-prose {
+  font-family: var(--eb-font-sans);
+}
+
+.eb-prose [lang='en'] {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+}
+
+.eb-prose a.eb-url-link {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 0.92em;
+}
+
+.eb-prose > :first-child {
+  margin-top: 0;
+}
+
+.eb-prose h1,
+.eb-prose h2,
+.eb-prose h3,
+.eb-prose h4 {
+  font-family: var(--eb-font-serif);
+  color: var(--eb-color-page-fg);
+  font-weight: 700;
+  line-height: var(--eb-line-height-tight);
+  letter-spacing: 0.01em;
+}
+
+.eb-prose h2 {
+  font-size: calc(clamp(1.38rem, 1.1vw + 1rem, 1.65rem) * var(--eb-font-scale, 1));
+  margin: var(--eb-space-8) 0 var(--eb-space-4);
+  padding-bottom: var(--eb-space-2);
+  border-bottom: 1px solid var(--eb-color-border-subtle);
+}
+
+.eb-prose h3 {
+  font-size: calc(clamp(1.16rem, 0.8vw + 0.92rem, 1.32rem) * var(--eb-font-scale, 1));
+  margin: var(--eb-space-6) 0 var(--eb-space-3);
+}
+
+.eb-prose h4 {
+  font-size: calc(var(--eb-text-lg) * var(--eb-font-scale, 1));
+  margin: var(--eb-space-5) 0 var(--eb-space-2);
+}
+
+.eb-prose p {
+  margin: 0 0 var(--eb-space-4);
+}
+
+.eb-prose a {
+  color: var(--eb-color-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--eb-color-link) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.eb-prose a:hover {
+  color: var(--eb-color-link-hover);
+  text-decoration-color: currentColor;
+}
+
+.eb-prose ul,
+.eb-prose ol {
+  margin: 0 0 var(--eb-space-4);
+  padding-inline-start: 1.6em;
+}
+
+.eb-prose ul {
+  list-style: disc;
+}
+
+.eb-prose ol {
+  list-style: decimal;
+}
+
+.eb-prose li {
+  margin-bottom: var(--eb-space-2);
+}
+
+.eb-prose li > p:last-child {
+  margin-bottom: 0;
+}
+
+.eb-prose blockquote:not(.eb-story-epigraph) {
+  margin: var(--eb-space-5) 0;
+  padding: var(--eb-space-3) var(--eb-space-5);
+  border-inline-start: 3px solid var(--eb-color-border-strong);
+  background: var(--eb-color-surface-subtle);
+  border-radius: 0 var(--eb-radius-md) var(--eb-radius-md) 0;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-prose code {
+  font-family: var(--eb-font-mono);
+  font-size: 0.87em;
+  background: var(--eb-color-surface-muted);
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-sm);
+  padding: 0.08em 0.35em;
+}
+
+.eb-prose pre {
+  margin: var(--eb-space-5) 0;
+  padding: var(--eb-space-4);
+  overflow-x: auto;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-muted);
+  font-size: var(--eb-text-sm);
+  line-height: 1.55;
+}
+
+.eb-prose pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.eb-prose table {
+  width: 100%;
+  margin: var(--eb-space-5) 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.eb-prose th,
+.eb-prose td {
+  border: 1px solid var(--eb-color-border-default);
+  padding: var(--eb-space-2) var(--eb-space-3);
+  text-align: left;
+}
+
+.eb-prose th {
+  background: var(--eb-color-surface-subtle);
+  font-weight: 600;
+}
+
+.eb-prose hr {
+  border: 0;
+  border-top: 1px solid var(--eb-color-border-subtle);
+  margin: var(--eb-space-8) 0;
+}
+
+.eb-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--eb-radius-md);
+}
+
+/* KaTeX math display polishing */
+.eb-prose .katex-display {
+  margin: var(--eb-space-5) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.eb-prose .katex {
+  font-size: 1.04em;
+}
+
+.kai-ti {
+  font-family: var(--eb-font-kaiti);
+}
+
+/* ==========================================================================
+   Accessibility Utilities: Skip Link, Screen-Reader Live Region, Focus Rings
+   ========================================================================== */
+.eb-skip-link {
+  position: fixed;
+  top: 0.65rem;
+  left: 0.75rem;
+  z-index: 120;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--eb-radius-md);
+  border: 2px solid var(--eb-color-link);
+  background: var(--eb-color-page-bg);
+  color: var(--eb-color-page-fg);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--eb-shadow-lg);
+  transform: translateY(-180%);
+  transition: transform 0.14s ease;
+}
+
+.eb-skip-link:focus,
+.eb-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.eb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Consistent high-visibility keyboard focus indicator across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible {
+  outline: 2px solid var(--eb-color-link);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+#eb-main-content:focus {
+  outline: none;
+}
+
+/* Focusable horizontal-scroll math & table containers (WCAG 2.1.1) */
+.eb-prose .katex-display[tabindex='0']:focus-visible,
+.eb-table-wrap[tabindex='0']:focus-visible {
+  outline: 2px solid var(--eb-color-link);
+  outline-offset: 3px;
+  border-radius: var(--eb-radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

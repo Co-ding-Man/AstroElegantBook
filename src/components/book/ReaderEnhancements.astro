@@ -1,0 +1,53 @@
+---
+/**
+ * Unified Client Reading Enhancements Controller:
+ * 1. Continue Reading auto-bookmark & scroll resume (per bookId in localStorage)
+ * 2. Collapsible Proofs & Self-Test default-collapse mode
+ * 3. One-Click Copy LaTeX source on display formulas (hover button) & any formula (double-click)
+ * 4. Focus Mode toggle (collapse sidebars)
+ * 5. Subtle 2px Reading Progress bar & Back-to-Top floating button
+ * 6. Mobile collapsible TOC auto-close on jump
+ * 7. Sidebar auto-scroll to active page (without jumping window scroll)
+ * 8. One-click copy canonical link on `#` anchors + accessible Toast notification
+ */
+export interface Props {
+  bookId: string;
+  currentRoute?: string;
+  currentLabel?: string;
+}
+
+const { bookId, currentRoute, currentLabel } = Astro.props;
+---
+
+<div
+  id="eb-reader-enhancements-meta"
+  hidden
+  data-book-id={bookId}
+  data-current-route={currentRoute ?? ''}
+  data-current-label={currentLabel ?? ''}
+></div>
+
+<div
+  id="eb-toast"
+  class="eb-toast"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  hidden
+></div>
+
+<template id="eb-math-copy-template">
+  <button type="button" class="eb-math-copy-btn" aria-label="复制公式源码" title="复制 LaTeX 源码"></button>
+</template>
+
+<script>
+  import { initNavigation } from '../../client/reader/navigation';
+  import { initProofs } from '../../client/reader/proofs';
+  import { initBookmarks } from '../../client/reader/bookmarks';
+  import { initCopy } from '../../client/reader/copy';
+
+  initNavigation();
+  initProofs();
+  initBookmarks();
+  initCopy();
+</script>

@@ -1,0 +1,130 @@
+---
+import IconSearch from '@lucide/astro/icons/search';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ThemeToggle from '../components/book/ThemeToggle.astro';
+import SearchModal from '../components/book/SearchModal.astro';
+import BookHome from '../components/book/BookHome.astro';
+import { getAllBookBundles, getBookBundle } from '../lib/bookRuntime';
+import { IS_SINGLE_BOOK_MODE, SINGLE_BOOK_ID } from '../lib/siteConfig';
+
+const standaloneBundle =
+  IS_SINGLE_BOOK_MODE && SINGLE_BOOK_ID ? getBookBundle(SINGLE_BOOK_ID) : null;
+const bundles = standaloneBundle ? [] : getAllBookBundles();
+---
+
+{standaloneBundle ? (
+  <BookHome bundle={standaloneBundle} isStandaloneHome />
+) : (
+  <BaseLayout
+    title="AstroElegantBook · 中文数学与学术电子书平台"
+    description="原生 Astro 6 驱动的 ElegantBook 中文数学与学术电子书平台，支持跨页定理编号、引用预览展开、旁注、习题集与术语/符号索引。"
+  >
+    <header class="eb-topbar">
+      <div class="eb-topbar__inner">
+        <div class="eb-topbar__left">
+          <a href="/" class="eb-brand">
+            <span class="eb-brand__mark" aria-hidden="true">书</span>
+            <span class="eb-brand__name">AstroElegantBook</span>
+          </a>
+        </div>
+
+        <div class="eb-topbar__right">
+          <button type="button" class="eb-search-trigger" data-search-open aria-label="站内搜索">
+            <IconSearch size="16" stroke-width="2" aria-hidden="true" focusable="false" />
+            <span class="eb-search-trigger__label">检索全站</span>
+            <kbd class="eb-search-trigger__kbd">Ctrl K</kbd>
+          </button>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+
+    <main class="eb-shelf-main">
+      <section class="eb-hero">
+        <p class="eb-hero__kicker">ElegantBook Web Edition</p>
+        <h1 class="eb-hero__title">中文数学与学术电子书</h1>
+        <p class="eb-hero__subtitle">
+          结合 ElegantBook 典雅排版语义与现代网页阅读体验：支持定理引用悬停预览与原地展开、全书中文检索、字号与字体调节以及深色护眼阅读。
+        </p>
+      </section>
+
+      <section class="eb-bookshelf" aria-label="书架列表">
+        <div class="eb-bookshelf__head">
+          <h2 class="eb-bookshelf__heading">书架藏书</h2>
+          <span class="eb-bookshelf__count">共 {bundles.length} 本书</span>
+        </div>
+
+        {bundles.length === 0 ? (
+          <div class="eb-empty-state">
+            <p>当前尚未收录任何书籍。</p>
+          </div>
+        ) : (
+          <div class="eb-book-grid">
+            {bundles.map((bundle) => {
+              const { bookId, config, manifest, indices } = bundle;
+              const readablePages = manifest.pages.filter((p) => p.role !== 'cover');
+              const firstPage = readablePages[0];
+              const chapterCount = manifest.parts.reduce((acc, part) => acc + part.chapters.length, 0);
+
+              return (
+                <article class="eb-book-card">
+                  {(config.publication?.editionLabel || chapterCount > 0) && (
+                    <div class="eb-book-card__top">
+                      {config.publication?.editionLabel && (
+                        <span class="eb-book-card__edition">{config.publication.editionLabel}</span>
+                      )}
+                      {chapterCount > 0 && (
+                        <span class="eb-book-card__stats">全书 {chapterCount} 章</span>
+                      )}
+                    </div>
+                  )}
+
+                  <h3 class="eb-book-card__title">
+                    <a href={`/books/${bookId}/`}>{config.title}</a>
+                  </h3>
+                  {config.subtitle && <p class="eb-book-card__subtitle">{config.subtitle}</p>}
+
+                  <div class="eb-book-card__meta">
+                    {config.authors.length > 0 && (
+                      <span>作者：{config.authors.join('、')}</span>
+                    )}
+                    {config.translators && config.translators.length > 0 && (
+                      <span>译者：{config.translators.join('、')}</span>
+                    )}
+                  </div>
+
+                  {config.description && (
+                    <p class="eb-book-card__desc">{config.description}</p>
+                  )}
+
+                  <div class="eb-book-card__metrics">
+                    <span>术语索引 {indices.main.length} 条</span>
+                    <span>符号索引 {indices.symbol.length} 条</span>
+                    {config.publication?.license && <span>{config.publication.license}</span>}
+                  </div>
+
+                  <div class="eb-book-card__actions">
+                    {firstPage && (
+                      <a href={firstPage.route} class="eb-btn eb-btn--primary">
+                        开始阅读
+                      </a>
+                    )}
+                    <a href={`/books/${bookId}/`} class="eb-btn eb-btn--secondary">
+                      浏览目录
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </main>
+
+    <footer class="eb-site-footer">
+      <p>AstroElegantBook · 中文数学与学术电子书平台</p>
+    </footer>
+
+    <SearchModal />
+  </BaseLayout>
+)}

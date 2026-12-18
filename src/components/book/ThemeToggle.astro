@@ -1,0 +1,56 @@
+---
+import IconSun from '@lucide/astro/icons/sun';
+import IconBookOpen from '@lucide/astro/icons/book-open';
+import IconMoon from '@lucide/astro/icons/moon';
+---
+
+<button
+  type="button"
+  class="eb-icon-btn eb-theme-toggle"
+  data-theme-toggle
+  aria-label="切换阅读主题（浅色/护眼纸感/深色）"
+  title="切换阅读主题（浅色 / 护眼纸感 / 深色）"
+>
+  <IconSun class="eb-theme-icon eb-theme-icon--sun" size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+  <IconBookOpen class="eb-theme-icon eb-theme-icon--sepia" size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+  <IconMoon class="eb-theme-icon eb-theme-icon--moon" size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+</button>
+
+<script>
+  import { applyTheme } from '../../client/reader/theme';
+
+  const THEME_ORDER = ['light', 'sepia', 'dark'] as const;
+  const THEME_LABELS: Record<string, string> = {
+    light: '当前为浅色模式，点击切换护眼纸感模式',
+    sepia: '当前为护眼纸感模式，点击切换深色模式',
+    dark: '当前为深色模式，点击切换浅色模式',
+  };
+
+  function syncThemeButtons() {
+    const cur = document.documentElement.dataset.theme || 'light';
+    const label = THEME_LABELS[cur] ?? THEME_LABELS.light;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+  }
+
+  function initThemeToggles() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const cur = (root.dataset.theme || 'light') as (typeof THEME_ORDER)[number];
+        const idx = THEME_ORDER.indexOf(cur);
+        const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+        applyTheme(next);
+      });
+    });
+    window.addEventListener('eb-theme-change', syncThemeButtons);
+    syncThemeButtons();
+  }
+
+  initThemeToggles();
+</script>

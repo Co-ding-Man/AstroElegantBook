@@ -1,0 +1,16 @@
+---
+import { bookParam, resolveBookParam } from '../../../lib/siteConfig';
+import BookHome from '../../../components/book/BookHome.astro';
+import { getActiveBookIds, getBookBundle } from '../../../lib/bookRuntime';
+
+export function getStaticPaths() {
+  return getActiveBookIds().map((book) => ({
+    params: { book: bookParam(book) },
+  }));
+}
+
+const book = resolveBookParam(Astro.params.book!);
+const bundle = getBookBundle(book);
+---
+
+<BookHome bundle={bundle} />

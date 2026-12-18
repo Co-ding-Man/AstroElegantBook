@@ -1,0 +1,83 @@
+---
+import { bookParam, resolveBookParam } from '../../../lib/siteConfig';
+import BookLayout from '../../../layouts/BookLayout.astro';
+import { getActiveBookIds, getBookBundle } from '../../../lib/bookRuntime';
+import { renderInlineMathHtml } from '../../../lib/katexInline';
+import { groupOccurrencesByPage } from '../../../lib/indexFormat';
+
+export function getStaticPaths() {
+  return getActiveBookIds().map((book) => ({
+    params: { book: bookParam(book) },
+  }));
+}
+
+const book = resolveBookParam(Astro.params.book!);
+const bundle = getBookBundle(book);
+const entries = bundle.indices.symbol;
+---
+
+<BookLayout
+  manifest={bundle.manifest}
+  pageTitle="符号索引"
+  eyebrow="全书索引"
+  description={`《${bundle.config.title}》的数学符号索引，点击小节链接可直达定义与说明处。`}
+  activeSpecialPage="index-symbols"
+>
+  <p class="eb-index-intro">
+    共收录 <strong>{entries.length}</strong> 条数学记号与符号。点击右侧小节标签即可跳转至正文定义与说明处。
+  </p>
+
+  {entries.length === 0 ? (
+    <div class="eb-empty-state">
+      <p>本书尚未添加符号索引条目（可通过 <code>&lt;IndexMark term="..." display="$...$" group="symbol" /&gt;</code> 标记）。</p>
+    </div>
+  ) : (
+    <div class="eb-symbol-grid" role="list">
+      {entries.map((entry) => {
+        const displayHtml = renderInlineMathHtml(entry.display);
+        const pageRefs = groupOccurrencesByPage(entry.occurrences);
+        return (
+          <div class="eb-symbol-card" role="listitem">
+            <div class="eb-symbol-card__sym" set:html={displayHtml} />
+            <div class="eb-index-entry__refs eb-symbol-card__refs">
+              {entry.see ? (
+                <span class="eb-index-row__see">另见 {entry.see}</span>
+              ) : (
+                pageRefs.map((ref) =>
+                  ref.items.length === 1 ? (
+                    <a
+                      href={`${ref.items[0].route}#${ref.items[0].anchor}`}
+                      class="eb-index-chip"
+                      title={ref.pageTitlePlain}
+                    >
+                      {ref.sectionLabel}
+                    </a>
+                  ) : (
+                    <span class="eb-index-chip-group">
+                      <a
+                        href={`${ref.items[0].route}#${ref.items[0].anchor}`}
+                        class="eb-index-chip eb-index-chip--primary"
+                        title={`${ref.pageTitlePlain}（第 1 处）`}
+                      >
+                        {ref.sectionLabel}
+                      </a>
+                      {ref.items.slice(1).map((item) => (
+                        <a
+                          href={`${item.route}#${item.anchor}`}
+                          class="eb-index-chip__sub"
+                          title={`${ref.pageTitlePlain}（第 ${item.ordinal} 处）`}
+                        >
+                          {item.ordinal}
+                        </a>
+                      ))}
+                    </span>
+                  ),
+                )
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</BookLayout>

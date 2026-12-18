@@ -1,0 +1,32 @@
+---
+import { renderInlineMathHtml } from '../../lib/katexInline';
+import type { PageTocEnvItem } from './PageToc.astro';
+
+interface Props { item: PageTocEnvItem }
+const { item } = Astro.props;
+
+function envDotGroup(kind: string): 'def' | 'thm' | 'prop' | 'ex' {
+  if (kind === 'definition' || kind === 'notation' || kind === 'special') return 'def';
+  if (kind === 'example') return 'ex';
+  if (kind === 'proposition') return 'prop';
+  return 'thm';
+}
+
+function formatEnvLabel(item: PageTocEnvItem): string {
+  if (item.number && item.title) return `${item.number} ${item.title}`;
+  if (item.number) return `${item.kindLabel} ${item.number}`;
+  if (item.title) return `${item.kindLabel}：${item.title}`;
+  return item.kindLabel;
+}
+---
+<li class="eb-page-toc__item">
+  <a
+    href={`#${item.anchor}`}
+    class="eb-page-toc__link eb-page-toc__link--env"
+    data-toc-link={item.anchor}
+    title={item.kindLabel}
+  >
+    <span class={`eb-page-toc__dot eb-page-toc__dot--${envDotGroup(item.kind)}`} aria-hidden="true"></span>
+    <span class="eb-page-toc__env-text" set:html={renderInlineMathHtml(formatEnvLabel(item))} />
+  </a>
+</li>

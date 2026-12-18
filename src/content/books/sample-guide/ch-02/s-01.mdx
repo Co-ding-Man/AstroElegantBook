@@ -1,0 +1,51 @@
+---
+title: 用余数缩短尺子
+description: 求最大公因数并证明算法必定停止。
+role: section
+chapter: 2
+section: '2.1'
+label: page:2-1
+order: 21
+---
+
+<Definition id="def:gcd" title="最大公因数">
+  对两个不全为零的非负整数 $a,b$，同时整除它们的正整数叫作公因数。其中最大的一个记作 $\gcd(a,b)$。<IndexMark term="最大公因数" group="main" /><IndexMark term="gcd" display="$\gcd(a,b)$" group="symbol" />
+</Definition>
+
+$1$ 总是公因数，任何公因数都不超过两数中较大的一个，所以最大值一定存在。由 <Ref target="task:zero" variant="full" /> 可知，正整数 $a$ 满足 $\gcd(a,0)=a$。
+
+<Theorem id="thm:euclid" title="换成余数，公因数不变">
+  若 $a=qb+r$ 是式 <Ref target="eq:division" variant="paren" /> 中的带余除法，且 $a$ 非负，则
+  $$
+  \gcd(a,b)=\gcd(b,r).
+  $$
+</Theorem>
+
+<Proof>
+  由 <Ref target="prop:combine" variant="full" />，$a,b$ 的公因数也整除 $a-qb=r$。反过来，$b,r$ 的公因数也整除 $qb+r=a$。两边的公因数完全相同，最大值自然相同。
+</Proof>
+
+## 工坊的计算单
+
+把较短的一边作为除数。每算出一次余数，就把原来的除数和余数交给下一行。这个过程叫作**欧几里得算法**。<IndexMark term="欧几里得算法" group="main" />
+
+<table>
+  <caption>桌面边长的三次带余除法，单位为厘米</caption>
+  <thead><tr><th scope="col">被除数</th><th scope="col">除数</th><th scope="col">商</th><th scope="col">余数</th></tr></thead>
+  <tbody>
+    <tr><td>84</td><td>30</td><td>2</td><td>24</td></tr>
+    <tr><td>30</td><td>24</td><td>1</td><td>6</td></tr>
+    <tr><td>24</td><td>6</td><td>4</td><td>0</td></tr>
+  </tbody>
+</table>
+
+每个非零余数都比刚用过的除数小。正整数不能无限下降，计算必然在余数为零时结束。最后的除数 $6$ 就是最大公因数。第一道谜题的答案是边长 **6 厘米**。
+
+<ProblemSet section="2.1">
+  <ExerciseItem id="task:measure" number="1">
+    桌面改为长 $91$ 厘米、宽 $35$ 厘米。用同样的方法求最大砖的边长和用砖总数。
+  </ExerciseItem>
+  <ExerciseItem id="task:twice" number="2">
+    两条边都扩大一倍，计算单上的哪些列也扩大一倍？哪些列保持不变？说明理由。
+  </ExerciseItem>
+</ProblemSet>

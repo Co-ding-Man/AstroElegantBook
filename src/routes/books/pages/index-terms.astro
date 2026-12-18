@@ -1,0 +1,188 @@
+---
+import { bookParam, resolveBookParam } from '../../../lib/siteConfig';
+import BookLayout from '../../../layouts/BookLayout.astro';
+import { getActiveBookIds, getBookBundle } from '../../../lib/bookRuntime';
+import { renderInlineMathHtml } from '../../../lib/katexInline';
+import {
+  ALPHABET_LETTERS,
+  buildMainIndexGroups,
+  groupOccurrencesByPage,
+} from '../../../lib/indexFormat';
+
+export function getStaticPaths() {
+  return getActiveBookIds().map((book) => ({
+    params: { book: bookParam(book) },
+  }));
+}
+
+const book = resolveBookParam(Astro.params.book!);
+const bundle = getBookBundle(book);
+const entries = bundle.indices.main;
+const { groups, parentCount, subtermCount, hasTildeConvention } = buildMainIndexGroups(entries);
+const activeLetters = new Set(groups.map((g) => g.letter));
+---
+
+<BookLayout
+  manifest={bundle.manifest}
+  pageTitle="主索引（术语表）"
+  eyebrow="全书索引"
+  description={`《${bundle.config.title}》的术语主索引，按汉语拼音首字母分组，支持一键跳转至原文。`}
+  activeSpecialPage="index-terms"
+>
+  <p class="eb-index-intro">
+    共收录 <strong>{parentCount}</strong> 条主词条{subtermCount > 0 ? `（含 ${subtermCount} 条子词条）` : ''}，按汉语拼音首字母排序。点击右侧小节标签即可直达正文对应锚点。
+  </p>
+
+  {hasTildeConvention && (
+    <p class="eb-index-note">
+      部分词条下设有缩进子条目，子条目中的波浪线“<span set:html={renderInlineMathHtml('$\\sim$')} />”指代其所属主词条；同一小节多次出现时，可通过角标序号直达各处。
+    </p>
+  )}
+
+  {entries.length === 0 ? (
+    <div class="eb-empty-state">
+      <p>本书尚未添加主索引词条（可通过 <code>&lt;IndexMark term="..." group="main" /&gt;</code> 标记）。</p>
+    </div>
+  ) : (
+    <>
+      <nav class="eb-index-alpha-nav" aria-label="索引首字母快速跳转">
+        {ALPHABET_LETTERS.map((ltr) =>
+          activeLetters.has(ltr) ? (
+            <a href={`#letter-${ltr}`} class="eb-index-alpha-nav__link">
+              {ltr}
+            </a>
+          ) : (
+            <span class="eb-index-alpha-nav__empty" aria-hidden="true">
+              {ltr}
+            </span>
+          ),
+        )}
+        {activeLetters.has('#') && (
+          <a href="#letter-other" class="eb-index-alpha-nav__link">
+            #
+          </a>
+        )}
+      </nav>
+
+      <div class="eb-index-groups">
+        {groups.map((group) => (
+          <section id={group.anchorId} class="eb-index-section" aria-labelledby={`${group.anchorId}-heading`}>
+            <h2 id={`${group.anchorId}-heading`} class="eb-index-section__heading">
+              <span class="eb-index-section__letter">{group.letter}</span>
+              <span class="eb-index-section__count">{group.entries.length}</span>
+            </h2>
+
+            <ul class="eb-index-tree">
+              {group.entries.map((node) => {
+                const termHtml = renderInlineMathHtml(node.term);
+                const pageRefs = groupOccurrencesByPage(node.directOccurrences);
+                return (
+                  <li id={node.anchorId} class="eb-index-entry">
+                    <div class="eb-index-entry__main">
+                      <span class="eb-index-entry__term" set:html={termHtml} />
+                      {(node.see || pageRefs.length > 0) && (
+                        <span class="eb-index-entry__refs">
+                          {node.see ? (
+                            <span class="eb-index-row__see">
+                              另见{' '}
+                              {node.seeTargetAnchor ? (
+                                <a href={`#${node.seeTargetAnchor}`} class="eb-index-see-link" set:html={renderInlineMathHtml(node.see)} />
+                              ) : (
+                                <span set:html={renderInlineMathHtml(node.see)} />
+                              )}
+                            </span>
+                          ) : (
+                            pageRefs.map((ref) =>
+                              ref.items.length === 1 ? (
+                                <a
+                                  href={`${ref.items[0].route}#${ref.items[0].anchor}`}
+                                  class="eb-index-chip"
+                                  title={ref.pageTitlePlain}
+                                >
+                                  {ref.sectionLabel}
+                                </a>
+                              ) : (
+                                <span class="eb-index-chip-group">
+                                  <a
+                                    href={`${ref.items[0].route}#${ref.items[0].anchor}`}
+                                    class="eb-index-chip eb-index-chip--primary"
+                                    title={`${ref.pageTitlePlain}（第 1 处）`}
+                                  >
+                                    {ref.sectionLabel}
+                                  </a>
+                                  {ref.items.slice(1).map((item) => (
+                                    <a
+                                      href={`${item.route}#${item.anchor}`}
+                                      class="eb-index-chip__sub"
+                                      title={`${ref.pageTitlePlain}（第 ${item.ordinal} 处）`}
+                                    >
+                                      {item.ordinal}
+                                    </a>
+                                  ))}
+                                </span>
+                              ),
+                            )
+                          )}
+                        </span>
+                      )}
+                    </div>
+
+                    {node.subterms.length > 0 && (
+                      <ul class="eb-index-sublist">
+                        {node.subterms.map((sub) => {
+                          const subHtml = renderInlineMathHtml(sub.display);
+                          const subRefs = groupOccurrencesByPage(sub.occurrences);
+                          return (
+                            <li class="eb-index-subentry">
+                              <span class="eb-index-subentry__term" set:html={subHtml} />
+                              <span class="eb-index-entry__refs">
+                                {sub.see ? (
+                                  <span class="eb-index-row__see">另见 {sub.see}</span>
+                                ) : (
+                                  subRefs.map((ref) =>
+                                    ref.items.length === 1 ? (
+                                      <a
+                                        href={`${ref.items[0].route}#${ref.items[0].anchor}`}
+                                        class="eb-index-chip"
+                                        title={ref.pageTitlePlain}
+                                      >
+                                        {ref.sectionLabel}
+                                      </a>
+                                    ) : (
+                                      <span class="eb-index-chip-group">
+                                        <a
+                                          href={`${ref.items[0].route}#${ref.items[0].anchor}`}
+                                          class="eb-index-chip eb-index-chip--primary"
+                                          title={`${ref.pageTitlePlain}（第 1 处）`}
+                                        >
+                                          {ref.sectionLabel}
+                                        </a>
+                                        {ref.items.slice(1).map((item) => (
+                                          <a
+                                            href={`${item.route}#${item.anchor}`}
+                                            class="eb-index-chip__sub"
+                                            title={`${ref.pageTitlePlain}（第 ${item.ordinal} 处）`}
+                                          >
+                                            {item.ordinal}
+                                          </a>
+                                        ))}
+                                      </span>
+                                    ),
+                                  )
+                                )}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  )}
+</BookLayout>

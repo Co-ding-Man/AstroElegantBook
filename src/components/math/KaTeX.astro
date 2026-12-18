@@ -1,0 +1,47 @@
+---
+import katex from 'katex';
+
+interface Props {
+  tex: string;
+  display?: boolean;
+  spaceBefore?: boolean;
+  spaceAfter?: boolean;
+  trailingPunc?: string;
+}
+
+const {
+  tex,
+  display = false,
+  spaceBefore = false,
+  spaceAfter = false,
+  trailingPunc,
+} = Astro.props;
+
+const html = katex.renderToString(tex ?? '', {
+  displayMode: Boolean(display),
+  strict: false,
+  trust: true,
+  throwOnError: false,
+});
+
+const inlineClasses = [
+  'eb-katex-inline',
+  spaceBefore ? 'eb-katex-inline--gap-before' : '',
+  spaceAfter && !trailingPunc ? 'eb-katex-inline--gap-after' : '',
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{display ? (
+  <div class="eb-katex-display" set:html={html} />
+) : trailingPunc ? (
+  <span class="eb-punc-glue">
+    <span class={inlineClasses} set:html={html} />
+    <span class="eb-punc">{trailingPunc}</span>
+  </span>
+) : spaceBefore || spaceAfter ? (
+  <span class={inlineClasses} set:html={html} />
+) : (
+  <Fragment set:html={html} />
+)}

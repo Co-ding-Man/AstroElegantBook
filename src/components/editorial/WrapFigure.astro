@@ -1,0 +1,37 @@
+---
+import { toDomAnchor } from '@eb/book-core';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+import { bookOptions } from '../../lib/bookOptions';
+
+export interface Props {
+  id?: string;
+  rawLabel?: string;
+  src: string;
+  caption?: string;
+  width?: string;
+  align?: 'right' | 'left';
+  alt?: string;
+}
+
+const { id, rawLabel, src, caption, width = '42%', align = 'right', alt } = Astro.props;
+const domId = id ? toDomAnchor(id) : rawLabel ? toDomAnchor(rawLabel) : undefined;
+const hasCaptionSlot = Astro.slots.has('caption');
+const captionHtml = !hasCaptionSlot && caption ? renderInlineMathHtml(caption) : '';
+const hasCaption = hasCaptionSlot || Boolean(captionHtml);
+const ctx = Astro.locals.bookContext;
+const reviewedAlt = ctx ? bookOptions(ctx.bookId).figureAlt?.(ctx.pageId, src) : undefined;
+const imgAlt = alt ?? reviewedAlt ?? caption ?? '插图';
+---
+
+<figure
+  id={domId}
+  class={`eb-wrap-figure eb-wrap-figure--${align}`}
+  style={`--eb-wrap-width: ${width};`}
+>
+  <img src={src} alt={imgAlt} loading="lazy" decoding="async" />
+  {hasCaption && (
+    <figcaption class="eb-wrap-figure__caption">
+      {hasCaptionSlot ? <slot name="caption" /> : <span set:html={captionHtml} />}
+    </figcaption>
+  )}
+</figure>

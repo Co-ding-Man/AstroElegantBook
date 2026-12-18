@@ -1,0 +1,114 @@
+---
+import serif from '@fontsource/noto-serif-sc/400.css?url';
+import serifBold from '@fontsource/noto-serif-sc/700.css?url';
+import kaiti from 'lxgw-wenkai-screen-webfont/lxgwwenkaigbscreen.css?url';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import 'virtual:book-themes';
+
+export interface Props {
+  title: string;
+  description?: string;
+  lang?: string;
+  bookTheme?: string;
+}
+
+const {
+  title,
+  description = 'AstroElegantBook · 现代数学电子书阅读平台',
+  lang = 'zh-CN',
+  bookTheme,
+} = Astro.props;
+
+const cover = process.env.SITE_BOOK_PATH || (process.env.SITE_BOOK && '/books/' + process.env.SITE_BOOK + '/');
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname === cover ? '/' : Astro.url.pathname, Astro.site).toString()
+  : undefined;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    {/* Let system fonts paint while the Chinese unicode-range tables load. */}
+    {[serif, serifBold, kaiti].map(href => (
+      <>
+        <link rel="stylesheet" href={href} media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href={href} /></noscript>
+      </>
+    ))}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#00a652" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="help" type="text/plain" href="/third-party-notices.txt" title="第三方软件与字体许可" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>{title}</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+    />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem('eb-theme');
+          if (stored === 'dark' || stored === 'light' || stored === 'sepia') {
+            root.dataset.theme = stored;
+          } else {
+            var prefersDark =
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches;
+            root.dataset.theme = prefersDark ? 'dark' : 'light';
+          }
+          var scale = localStorage.getItem('eb-font-scale');
+          if (scale === '0.92' || scale === '1' || scale === '1.1' || scale === '1.2' || scale === '1.35') {
+            root.style.setProperty('--eb-font-scale', scale);
+            root.dataset.fontScale = scale;
+          }
+          var rf = localStorage.getItem('eb-reading-font');
+          if (rf === 'sans' || rf === 'serif') {
+            root.dataset.readingFont = rf;
+          }
+          var hc = localStorage.getItem('eb-high-contrast');
+          const contrast = window.matchMedia('(prefers-contrast: more)');
+          if (hc === 'true' || (hc === null && contrast.matches)) {
+            root.dataset.contrast = 'high';
+          }
+          var fm = localStorage.getItem('eb-focus-mode');
+          if (fm === 'true') {
+            root.dataset.focusMode = 'true';
+          }
+          var cp = localStorage.getItem('eb-collapse-proofs');
+          if (cp === 'true') {
+            root.dataset.collapseProofs = 'true';
+          }
+        } catch (e) {
+          root.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body data-book-theme={bookTheme}>
+    <slot />
+    <script is:inline>
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

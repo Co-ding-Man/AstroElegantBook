@@ -1,0 +1,43 @@
+---
+import type { BookSemanticBundle } from '@eb/book-core';
+import katex from 'katex';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+interface Props { config: BookSemanticBundle['config'] }
+const { config } = Astro.props;
+const pub = config.publication;
+const coverEqHtml = pub?.coverEquation
+  ? katex.renderToString(pub.coverEquation, {
+      displayMode: true,
+      throwOnError: false,
+      strict: false,
+      trust: true,
+    })
+  : '';
+
+const coverEqNoteHtml = pub?.coverEquationNote
+  ? renderInlineMathHtml(
+      config.punctuationStyle === 'cn-dot'
+        ? pub.coverEquationNote.replace(/。/g, '．')
+        : pub.coverEquationNote,
+    )
+  : '';
+
+---
+{coverEqHtml && (
+  <div class="eb-pub-hero__formula-box">
+    <div class="eb-pub-hero__formula" set:html={coverEqHtml} />
+    {coverEqNoteHtml && (
+      <p class="eb-pub-hero__formula-note">
+        <span set:html={coverEqNoteHtml} />
+        {pub?.coverEquationHref && (
+          <>
+            {' '}
+            <a href={pub.coverEquationHref} class="eb-pub-hero__formula-link">
+              查看推导习题 →
+            </a>
+          </>
+        )}
+      </p>
+    )}
+  </div>
+)}

@@ -1,0 +1,41 @@
+---
+import { bookBase } from '@eb/book-core';
+interface Props { bookId: string; class?: string }
+const { bookId } = Astro.props;
+---
+<a
+  href="#toc"
+  class={Astro.props.class ?? 'eb-btn eb-btn--continue'}
+  data-continue-reading
+  data-book-id={bookId}
+  data-book-root={bookBase(bookId)}
+  hidden
+>
+  继续阅读 · <span data-continue-label></span>
+</a>
+<script>
+  (() => {
+    const btn = document.querySelector<HTMLAnchorElement>('[data-continue-reading]');
+    if (!btn) return;
+    const bookId = btn.dataset.bookId;
+    if (!bookId) return;
+    try {
+      const raw = localStorage.getItem(`eb-last-read:${bookId}`);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved?.route || typeof saved.route !== 'string') return;
+      const url = new URL(saved.route, location.origin);
+      const root = btn.dataset.bookRoot;
+      if (!root || url.origin !== location.origin || !url.pathname.startsWith(root)) return;
+      const labelEl = btn.querySelector<HTMLElement>('[data-continue-label]');
+      if (labelEl && saved.label) {
+        labelEl.textContent = saved.label;
+      }
+      url.searchParams.set('resume', '1');
+      btn.href = url.href;
+      btn.hidden = false;
+    } catch {
+      // ignore storage errors
+    }
+  })();
+</script>

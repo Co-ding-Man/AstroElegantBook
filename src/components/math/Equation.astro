@@ -1,0 +1,44 @@
+---
+import { toDomAnchor } from '@eb/book-core';
+import { resolveMathEnvTarget } from '../../lib/bookRuntime';
+
+export interface Props {
+  id?: string;
+  rawLabel?: string;
+  number?: string;
+  numbered?: boolean;
+}
+
+const { id, rawLabel, number: manualNumber, numbered = true } = Astro.props;
+
+const ctx = Astro.locals.bookContext;
+const target = resolveMathEnvTarget(ctx, 'equation', id, rawLabel);
+
+const anchor =
+  target?.anchor ??
+  (id ? toDomAnchor(id) : rawLabel ? toDomAnchor(rawLabel) : undefined);
+
+const displayNumber =
+  numbered === false
+    ? undefined
+    : manualNumber !== undefined && manualNumber.trim() !== ''
+      ? manualNumber.trim()
+      : target?.number;
+---
+
+<div id={anchor} class="eb-equation" data-env-kind="equation">
+  <div class="eb-equation__math">
+    <slot />
+  </div>
+  {displayNumber && (
+    <span class="eb-equation__tag">
+      {anchor ? (
+        <a class="eb-equation__anchor" href={`#${anchor}`} aria-label={`公式 (${displayNumber})`}>
+          ({displayNumber})
+        </a>
+      ) : (
+        <span>({displayNumber})</span>
+      )}
+    </span>
+  )}
+</div>

@@ -1,0 +1,76 @@
+---
+import type { BookSemanticBundle } from '@eb/book-core';
+interface Props { config: BookSemanticBundle['config'] }
+const { config } = Astro.props;
+const pub = config.publication;
+---
+{pub && (
+  <section id="colophon" class="eb-colophon" aria-labelledby="colophon-heading">
+    <h2 id="colophon-heading" class="eb-colophon__heading">版权与官方资源</h2>
+
+    <div class="eb-colophon__grid">
+      {pub.authorSite && (
+        <div class="eb-colophon__card">
+          <h3 class="eb-colophon__card-title">原著与作者主页</h3>
+          <p class="eb-colophon__card-sub">
+            {config.authors.join('、')}
+          </p>
+          {pub.authorSite.note && (
+            <p class="eb-colophon__card-note">{pub.authorSite.note}</p>
+          )}
+          <div class="eb-colophon__links">
+            <a href={pub.authorSite.href} target="_blank" rel="noopener noreferrer" class="eb-colophon__link">
+              {pub.authorSite.label} ↗
+            </a>
+            {pub.authorEmail && (
+              <a href={`mailto:${pub.authorEmail}`} class="eb-colophon__mail">
+                {pub.authorEmail}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {(pub.translatorSites?.length || pub.translatorEmail) && (
+        <div class="eb-colophon__card">
+          <h3 class="eb-colophon__card-title">中文译本与 PDF 下载</h3>
+          <p class="eb-colophon__card-sub">
+            {config.translators?.join('、')} 译{pub.releaseDate ? ` · ${pub.releaseDate}发布` : ''}
+          </p>
+          <p class="eb-colophon__card-note">
+            中文 PDF 下载、版本更新日志与译文勘误反馈
+          </p>
+          <div class="eb-colophon__links">
+            {pub.translatorSites?.map((site) => (
+              <a href={site.href} target="_blank" rel="noopener noreferrer" class="eb-colophon__link">
+                {site.label} ↗
+              </a>
+            ))}
+            {pub.translatorEmail && (
+              <a href={`mailto:${pub.translatorEmail}`} class="eb-colophon__mail">
+                {pub.translatorEmail}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+
+    {pub.licenseText && (
+      <div class="eb-colophon__license">
+        {pub.license && <span class="eb-colophon__cc-badge">{pub.license}</span>}
+        <p class="eb-colophon__license-text">
+          {pub.licenseText}
+          {pub.licenseUrl && (
+            <>
+              {' '}
+              <a href={pub.licenseUrl} target="_blank" rel="noopener noreferrer">
+                查看许可协议 ↗
+              </a>
+            </>
+          )}
+        </p>
+      </div>
+    )}
+  </section>
+)}

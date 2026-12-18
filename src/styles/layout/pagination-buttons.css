@@ -1,0 +1,130 @@
+/* =========================================================
+ * 7. Pagination, Bookshelf, Cover, BookToc & Index Pages
+ * ========================================================= */
+.eb-pagination {
+  margin-top: var(--eb-space-10);
+  padding-top: var(--eb-space-6);
+  border-top: 1px solid var(--eb-color-border-subtle);
+  clear: both;
+}
+
+.eb-pagination__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eb-space-4);
+}
+
+@media (max-width: 639px) {
+  .eb-pagination__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eb-pagination__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--eb-space-4);
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.eb-pagination__card:hover {
+  border-color: var(--eb-env-theorem-border);
+  box-shadow: var(--eb-shadow-sm);
+}
+
+.eb-pagination__card--next {
+  text-align: right;
+}
+
+.eb-pagination__dir {
+  font-size: var(--eb-text-xs);
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-pagination__title {
+  font-family: var(--eb-font-serif);
+  font-weight: 700;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-pagination__toc-wrap {
+  margin-top: var(--eb-space-4);
+  text-align: center;
+}
+
+.eb-pagination__toc-link {
+  font-size: var(--eb-text-sm);
+  color: var(--eb-color-muted-fg);
+  text-decoration: none;
+}
+
+.eb-pagination__toc-link:hover {
+  color: var(--eb-color-link);
+  text-decoration: underline;
+}
+
+/* Buttons & Badges */
+.eb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--eb-radius-md);
+  font-size: var(--eb-text-sm);
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.eb-btn--primary {
+  background: var(--eb-env-definition-border);
+  color: var(--eb-color-on-accent) !important;
+  border: 1px solid transparent;
+}
+
+.eb-btn--primary:hover {
+  filter: brightness(0.95);
+}
+
+.eb-btn--secondary {
+  background: var(--eb-color-surface-subtle);
+  color: var(--eb-color-page-fg) !important;
+  border: 1px solid var(--eb-color-border-default);
+}
+
+.eb-btn--secondary:hover {
+  border-color: var(--eb-env-theorem-border);
+}
+
+.eb-btn--ghost {
+  background: transparent;
+  color: var(--eb-color-muted-fg) !important;
+  border: 1px solid var(--eb-color-border-subtle);
+}
+
+.eb-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: var(--eb-text-xs);
+  font-weight: 600;
+}
+
+.eb-mode-badge--mdx {
+  background: var(--eb-env-definition-bg);
+  color: var(--eb-env-definition-title);
+  border: 1px solid color-mix(in srgb, var(--eb-env-definition-border) 40%, transparent);
+}
+
+.eb-mode-badge--latex {
+  background: var(--eb-env-theorem-bg);
+  color: var(--eb-env-theorem-title);
+  border: 1px solid color-mix(in srgb, var(--eb-env-theorem-border) 40%, transparent);
+}

@@ -1,0 +1,34 @@
+---
+import { toDomAnchor } from '@eb/book-core';
+import { resolveExerciseTarget } from '../../lib/bookRuntime';
+import Permalink from '../book/Permalink.astro';
+
+export interface Props {
+  id?: string;
+  rawLabel?: string;
+  number?: string;
+}
+
+const { id, rawLabel, number: manualNumber } = Astro.props;
+const ctx = Astro.locals.bookContext;
+const { target, seqIndex } = resolveExerciseTarget(ctx, id, rawLabel);
+
+const displayNumber =
+  manualNumber !== undefined && manualNumber.trim() !== ''
+    ? manualNumber.trim()
+    : target?.number ?? String(seqIndex + 1);
+
+const anchor =
+  target?.anchor ??
+  (id ? toDomAnchor(id) : rawLabel ? toDomAnchor(rawLabel) : `ex-item-${displayNumber}`);
+---
+
+<div id={anchor} tabindex="-1" class="eb-exercise-item" role="listitem">
+  <div class="eb-exercise-item__num-col">
+    <span class="eb-exercise-item__num" role="heading" aria-level="3" aria-label={`习题 ${displayNumber}`}>{displayNumber}</span>
+    <Permalink class="eb-exercise-item__anchor" anchor={anchor} label={`习题 ${displayNumber}`} />
+  </div>
+  <div class="eb-exercise-item__body">
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,101 @@
+---
+import EnvLink from './EnvLink.astro';
+import type { MarkdownHeading } from 'astro';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+
+export interface PageTocEnvItem {
+  anchor: string;
+  line?: number;
+  kind: string;
+  kindLabel: string;
+  number?: string;
+  title?: string;
+}
+
+export interface Props {
+  headings: Array<MarkdownHeading & { line?: number }>;
+  pageEnvs?: PageTocEnvItem[];
+  maxDepth?: number;
+}
+
+const { headings = [], pageEnvs = [], maxDepth = 3 } = Astro.props;
+const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= maxDepth);
+const hasHeadings = filtered.length > 0;
+const hasEnvs = pageEnvs.length > 0;
+// Heading and environment locations both count lines from the MDX body.
+const groups = filtered.map(heading => ({ heading, items: [] as PageTocEnvItem[] }));
+const leading: PageTocEnvItem[] = [];
+let current = -1;
+for (const item of pageEnvs) {
+  while (item.line && (groups[current + 1]?.heading.line ?? Infinity) < item.line) current++;
+  (groups[current]?.items ?? leading).push(item);
+}
+
+---
+
+{(hasHeadings || hasEnvs) && (
+  <nav class="eb-page-toc" aria-label="本页目录" data-page-toc>
+    <div class="eb-page-toc__title">{hasHeadings ? '本页目录' : '本页要点'}</div>
+    <ul class="eb-page-toc__list">
+      {leading.map(item => <EnvLink item={item} />)}
+      {groups.map(({ heading, items }) => (
+        <li class={`eb-page-toc__item eb-page-toc__item--d${heading.depth}`}>
+          <a
+            href={`#${heading.slug}`}
+            class="eb-page-toc__link eb-page-toc__heading"
+            data-toc-link={heading.slug}
+            set:html={renderInlineMathHtml(heading.text)}
+          />
+          {items.length > 0 && (
+            <ul class="eb-page-toc__points">
+              {items.map(item => <EnvLink item={item} />)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<script>
+  function initPageToc() {
+    const nav = document.querySelector<HTMLElement>('[data-page-toc]');
+    if (!nav) return;
+    const entries = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
+      .map(link => ({ link, target: document.getElementById(link.dataset.tocLink!) }))
+      .filter(entry => entry.target);
+    if (!entries.length) return;
+
+    const pane = nav.closest<HTMLElement>('.eb-toc-sticky');
+    let active: HTMLAnchorElement | undefined;
+    let pending = false;
+    function update() {
+      pending = false;
+      if (!pane || !pane.clientHeight) return;
+      const bounds = pane.getBoundingClientRect();
+      let next = entries[0].link;
+      for (const { link, target } of entries) {
+        if (target!.getBoundingClientRect().top > bounds.top + 40) break;
+        next = link;
+      }
+      if (next === active) return;
+      active?.removeAttribute('aria-current');
+      active = next;
+      next.setAttribute('aria-current', 'location');
+      if (pane.matches(':focus-within, :hover')) return;
+      const rect = next.getBoundingClientRect();
+      if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
+        pane.scrollTop += rect.top - bounds.top - bounds.height / 3;
+      }
+    }
+    function schedule() {
+      if (!pending) requestAnimationFrame(update);
+      pending = true;
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    new ResizeObserver(schedule).observe(pane ?? nav);
+    document.fonts.ready.then(schedule);
+    schedule();
+  }
+  initPageToc();
+</script>

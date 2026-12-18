@@ -1,0 +1,185 @@
+---
+import { bookBase } from '@eb/book-core';
+import type { BookManifest, BookPageNode } from '@eb/book-core';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+import { getBookHomeHref, IS_SINGLE_BOOK_MODE } from '../../lib/siteConfig';
+
+export interface Props {
+  manifest: BookManifest;
+  currentPageId?: string;
+  activeSpecialPage?: 'cover' | 'index-terms' | 'index-symbols';
+}
+
+const { manifest, currentPageId, activeSpecialPage } = Astro.props;
+const { bookId, config, frontmatterPages, parts, backmatterPages } = manifest;
+const bookHomeHref = getBookHomeHref(bookId);
+
+function isPageActive(page: BookPageNode): boolean {
+  return currentPageId !== undefined && page.pageId === currentPageId;
+}
+
+function isChapterActive(chapterPage?: BookPageNode, pages: BookPageNode[] = []): boolean {
+  if (chapterPage && isPageActive(chapterPage)) return true;
+  return pages.some((p) => isPageActive(p));
+}
+
+const totalChapters = parts.reduce((sum, p) => sum + p.chapters.length, 0);
+const expandAllByDefault = totalChapters <= 4;
+
+function getChapterLabel(chapter: number | undefined, chapterPage?: BookPageNode): string {
+  if (chapter !== undefined) {
+    return chapterPage ? `第 ${chapter} 章 · ${chapterPage.title}` : `第 ${chapter} 章`;
+  }
+  return chapterPage?.title ?? '正文';
+}
+---
+
+<nav class="eb-sidebar-nav" aria-label="本书目录导航">
+  <div class="eb-sidebar-nav__section">
+    <a
+      href={bookHomeHref}
+      class={`eb-sidebar-link eb-sidebar-link--cover ${activeSpecialPage === 'cover' ? 'is-active' : ''}`}
+      aria-current={activeSpecialPage === 'cover' ? 'page' : undefined}
+    >
+      <span class="eb-sidebar-link__title">{config.title}</span>
+      <span class="eb-sidebar-link__tag">{IS_SINGLE_BOOK_MODE ? '首页' : '目录'}</span>
+    </a>
+  </div>
+
+  {frontmatterPages.length > 0 && (
+    <div class="eb-sidebar-nav__section">
+      <div class="eb-sidebar-nav__heading">前置内容</div>
+      <ul class="eb-sidebar-list">
+        {frontmatterPages.map((page) => (
+          <li>
+            <a
+              href={page.route}
+              class={`eb-sidebar-link ${isPageActive(page) ? 'is-active' : ''}`}
+              aria-current={isPageActive(page) ? 'page' : undefined}
+            >
+              {page.title && <Fragment set:html={renderInlineMathHtml(page.title)} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {parts.map((part) => (
+    <div class="eb-sidebar-nav__section">
+      {part.part !== undefined && (
+        <div class="eb-sidebar-nav__part">
+          {part.partPage ? (
+            <a
+              href={part.partPage.route}
+              class={`eb-sidebar-part-link ${isPageActive(part.partPage) ? 'is-active' : ''}`}
+            >
+              第 {part.part} 部分 · {part.partPage.title}
+            </a>
+          ) : (
+            <span>第 {part.part} 部分</span>
+          )}
+        </div>
+      )}
+
+      {part.chapters.map((ch) => {
+        const active = isChapterActive(ch.chapterPage, ch.pages);
+        const shouldOpen = active || expandAllByDefault;
+        const chLabel = getChapterLabel(ch.chapter, ch.chapterPage);
+
+        return (
+          <details class="eb-sidebar-chapter" open={shouldOpen}>
+            <summary class={`eb-sidebar-chapter__summary ${active ? 'is-active-group' : ''}`}>
+              <span class="eb-sidebar-chapter__chevron" aria-hidden="true">▸</span>
+              <span class="eb-sidebar-chapter__label" set:html={renderInlineMathHtml(chLabel)} />
+            </summary>
+
+            <ul class="eb-sidebar-list eb-sidebar-list--nested">
+              {ch.chapterPage && (
+                <li>
+                  <a
+                    href={ch.chapterPage.route}
+                    class={`eb-sidebar-link eb-sidebar-link--chapter-intro ${isPageActive(ch.chapterPage) ? 'is-active' : ''}`}
+                    aria-current={isPageActive(ch.chapterPage) ? 'page' : undefined}
+                  >
+                    <span class="eb-sidebar-link__badge">导言</span>
+                    <span set:html={renderInlineMathHtml(ch.chapterPage.title)} />
+                  </a>
+                </li>
+              )}
+              {ch.pages.map((page) => (
+                <li>
+                  <a
+                    href={page.route}
+                    class={`eb-sidebar-link ${page.role === 'exercises' ? 'eb-sidebar-link--exercise' : ''} ${isPageActive(page) ? 'is-active' : ''}`}
+                    aria-current={isPageActive(page) ? 'page' : undefined}
+                  >
+                    {page.role === 'exercises' ? (
+                      <>
+                        <span class="eb-sidebar-link__sec eb-sidebar-link__sec--ex">习题</span>
+                        <span>
+                          {page.section ??
+                            (page.chapter !== undefined
+                              ? `第 ${page.chapter} 章`
+                              : page.title.replace(/^习题\s*/, ''))}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {page.section && <span class="eb-sidebar-link__sec">{page.section}</span>}
+                        <span set:html={renderInlineMathHtml(page.title)} />
+                      </>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  ))}
+
+  {backmatterPages.length > 0 && (
+    <div class="eb-sidebar-nav__section">
+      <div class="eb-sidebar-nav__heading">附录与后记</div>
+      <ul class="eb-sidebar-list">
+        {backmatterPages.map((page) => (
+          <li>
+            <a
+              href={page.route}
+              class={`eb-sidebar-link ${isPageActive(page) ? 'is-active' : ''}`}
+              aria-current={isPageActive(page) ? 'page' : undefined}
+            >
+              {page.title && <Fragment set:html={renderInlineMathHtml(page.title)} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <div class="eb-sidebar-nav__section eb-sidebar-nav__indices">
+    <div class="eb-sidebar-nav__heading">索引</div>
+    <ul class="eb-sidebar-list">
+      <li>
+        <a
+          href={`${bookBase(bookId)}index-terms/`}
+          class={`eb-sidebar-link ${activeSpecialPage === 'index-terms' ? 'is-active' : ''}`}
+          aria-current={activeSpecialPage === 'index-terms' ? 'page' : undefined}
+        >
+          主索引（术语表）
+        </a>
+      </li>
+      <li>
+        <a
+          href={`${bookBase(bookId)}index-symbols/`}
+          class={`eb-sidebar-link ${activeSpecialPage === 'index-symbols' ? 'is-active' : ''}`}
+          aria-current={activeSpecialPage === 'index-symbols' ? 'page' : undefined}
+        >
+          符号索引
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>

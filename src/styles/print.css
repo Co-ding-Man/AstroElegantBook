@@ -1,0 +1,127 @@
+/*
+ * Print Stylesheet (@media print)
+ * 隐藏所有导航栏、侧栏、目录、检索弹窗、翻页与交互锚点，
+ * 强制浅色纸面配色并防止数学环境、公式、图表与习题跨页断裂。
+ */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm;
+  }
+
+  /* Force crisp light academic palette */
+  :root,
+  :root[data-theme='dark'],
+  html[data-theme='dark'] {
+    color-scheme: light !important;
+    --eb-color-canvas-bg: #ffffff !important;
+    --eb-color-page-bg: #ffffff !important;
+    --eb-color-page-fg: #111827 !important;
+    --eb-color-muted-fg: #4b5563 !important;
+    --eb-color-surface-subtle: #f9fafb !important;
+    --eb-color-surface-muted: #f3f4f6 !important;
+    --eb-color-border-subtle: #d1d5db !important;
+    --eb-color-border-default: #9ca3af !important;
+    --eb-color-link: #111827 !important;
+    --eb-env-definition-bg: #f4fbf7 !important;
+    --eb-env-definition-border: #047857 !important;
+    --eb-env-theorem-bg: #f3f9fd !important;
+    --eb-env-theorem-border: #0369a1 !important;
+    --eb-env-orange-bg: #fffaf5 !important;
+    --eb-env-orange-border: #c2410c !important;
+  }
+
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide web chrome */
+  .eb-skip-link,
+  .eb-topbar,
+  .eb-sidebar-col,
+  .eb-toc-col,
+  .eb-mobile-drawer,
+  .eb-mobile-toc,
+  .eb-search-modal,
+  .eb-ref-popover,
+  .eb-back-to-top,
+  .eb-toast,
+  .eb-math-copy-btn,
+  .eb-proof__toggle,
+  .eb-pagination,
+  .eb-site-footer,
+  .eb-env__anchor,
+  .eb-exercise-item__anchor,
+  .eb-cover__actions {
+    display: none !important;
+  }
+
+  /* Always print full proof contents even if collapsed in self-test mode */
+  .eb-env--proof[data-collapsed='true'] > .eb-proof__body {
+    display: block !important;
+  }
+
+  .eb-book-shell {
+    display: block !important;
+    max-width: none !important;
+  }
+
+  .eb-main-col {
+    padding: 0 !important;
+  }
+
+  .eb-paper {
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Avoid awkward page splits */
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .eb-env,
+  .eb-equation,
+  .eb-commentbox,
+  .eb-chapter-figure,
+  .eb-wrap-figure,
+  .eb-story-epigraph,
+  .eb-exercise-item,
+  pre,
+  table {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .eb-commentbox {
+    float: none !important;
+    width: auto !important;
+    margin: 0.75rem 0 !important;
+    box-shadow: none !important;
+  }
+
+  .eb-prose a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .eb-ref {
+    border-bottom: none !important;
+    font-weight: 600;
+  }
+}

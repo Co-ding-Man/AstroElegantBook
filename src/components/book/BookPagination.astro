@@ -1,0 +1,62 @@
+---
+import type { BookManifest, BookPageNode } from '@eb/book-core';
+import { renderInlineMathHtml } from '../../lib/katexInline';
+import { getBookHomeHref } from '../../lib/siteConfig';
+
+export interface Props {
+  manifest: BookManifest;
+  currentPage: BookPageNode;
+}
+
+const { manifest, currentPage } = Astro.props;
+const prevPage = currentPage.prevPageId ? manifest.byPageId[currentPage.prevPageId] : undefined;
+const nextPage = currentPage.nextPageId ? manifest.byPageId[currentPage.nextPageId] : undefined;
+
+function formatPageLabel(page: BookPageNode): string {
+  if (page.role === 'exercises') return page.title;
+  if (page.section) return `${page.section} ${page.title}`;
+  if (page.role === 'chapter' && page.chapter !== undefined) {
+    return `第 ${page.chapter} 章 · ${page.title}`;
+  }
+  return page.title;
+}
+---
+
+<nav class="eb-pagination" aria-label="章节翻页">
+  <div class="eb-pagination__grid">
+    {prevPage ? (
+      <a href={prevPage.route} class="eb-pagination__card eb-pagination__card--prev" rel="prev">
+        <span class="eb-pagination__dir">
+          <span>← 上一页</span>
+          <kbd class="eb-kbd-hint" aria-hidden="true">[</kbd>
+        </span>
+        <span class="eb-pagination__title" set:html={renderInlineMathHtml(formatPageLabel(prevPage))} />
+      </a>
+    ) : (
+      <div class="eb-pagination__spacer"></div>
+    )}
+
+    {nextPage ? (
+      <a
+        href={nextPage.route}
+        class="eb-pagination__card eb-pagination__card--next"
+        rel="next"
+        data-astro-prefetch="viewport"
+      >
+        <span class="eb-pagination__dir">
+          <kbd class="eb-kbd-hint" aria-hidden="true">]</kbd>
+          <span>下一页 →</span>
+        </span>
+        <span class="eb-pagination__title" set:html={renderInlineMathHtml(formatPageLabel(nextPage))} />
+      </a>
+    ) : (
+      <div class="eb-pagination__spacer"></div>
+    )}
+  </div>
+
+  <div class="eb-pagination__toc-wrap">
+    <a href={getBookHomeHref(manifest.bookId)} class="eb-pagination__toc-link">
+      返回《{manifest.config.title}》目录
+    </a>
+  </div>
+</nav>

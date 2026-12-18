@@ -1,0 +1,57 @@
+{
+  "name": "astroelegantbook",
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "create:site": "npm run bundle && node scripts/create-site.mjs",
+    "create:book": "node scripts/create-book.mjs",
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "build:sample": "node scripts/run-site.mjs build sample-guide",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:sites": "npm run bundle && node tests/sites.mjs",
+    "test:browser": "playwright test",
+    "notices:update": "node scripts/notices.mjs --write",
+    "notices:check": "node scripts/notices.mjs",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.6",
+    "@astrojs/sitemap": "^3.7.8",
+    "@eb/book-core": "*",
+    "@eb/math-reading": "*",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "@lucide/astro": "1.94.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^6.4.8",
+    "katex": "^0.16.28",
+    "lxgw-wenkai-screen-webfont": "^1.7.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.34.2",
+    "tailwindcss": "^4.3.5",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eb/latex-importer": "*",
+    "@playwright/test": "1.58.0",
+    "@types/node": "^22.13.0",
+    "pagefind": "^1.6.0",
+    "parse5": "^8.1.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.16.6"
+  }
+}

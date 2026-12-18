@@ -1,0 +1,17 @@
+{
+  "name": "@eb/latex-importer",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@eb/book-core": "*",
+    "@unified-latex/unified-latex-util-parse": "^1.8.4",
+    "@unified-latex/unified-latex-util-print-raw": "^1.8.4",
+    "@unified-latex/unified-latex-util-visit": "^1.8.4",
+    "yaml": "^2.7.0"
+  }
+}

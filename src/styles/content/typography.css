@@ -1,0 +1,248 @@
+/* ==========================================================================
+   Alignment Utilities (center / flushright / hfill)
+   ========================================================================== */
+.eb-align-right {
+  text-align: right;
+  margin: 0.45rem 0;
+}
+
+.eb-align-left {
+  text-align: left;
+  margin: 0.45rem 0;
+}
+
+.eb-center {
+  text-align: center;
+  margin: 0.9rem 0;
+}
+
+.eb-center > p:first-child {
+  margin-top: 0;
+}
+
+.eb-center > p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   CJK-Latin & CJK-Math Typography Spacing (xeCJK-style, zero copy pollution)
+   ========================================================================== */
+.eb-prose {
+  text-autospace: no-autospace;
+}
+
+.eb-cjk-gap {
+  display: inline-block;
+  width: 0.2em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Keep the parallel MathML layer available to assistive technology while
+   excluding its duplicate glyphs from selections spanning prose. */
+.eb-prose .katex-mathml {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.eb-katex-inline--gap-before {
+  margin-left: 0.22em;
+}
+
+.eb-katex-inline--gap-after {
+  margin-right: 0.22em;
+}
+
+/* ==========================================================================
+   Native Footnotes (<FootnoteRef>, <FootnoteList>, <FootnoteItem>)
+   ========================================================================== */
+.eb-fn-ref {
+  font-size: 0.76em;
+  line-height: 0;
+  vertical-align: super;
+  margin-left: 0.08em;
+}
+
+.eb-fn-ref__link {
+  color: var(--eb-link, #0e6f8c);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0 0.08em;
+}
+
+.eb-fn-ref__link:hover {
+  text-decoration: underline;
+}
+
+.eb-footnotes {
+  margin-top: 2.5rem;
+  font-size: 0.86em;
+  line-height: 1.7;
+  color: var(--eb-text-muted, #4b5563);
+}
+
+.eb-footnotes__rule {
+  border: 0;
+  border-top: 1px solid var(--eb-border, #e5e7eb);
+  margin: 0 0 1rem;
+  width: 35%;
+}
+
+.eb-footnotes__heading {
+  font-size: 0.94em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--eb-text-muted, #6b7280);
+  margin: 0 0 0.75rem;
+}
+
+.eb-footnotes__list {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.eb-footnote-item {
+  margin: 0.45rem 0;
+  scroll-margin-top: 5rem;
+}
+
+.eb-footnote-item:target {
+  background: color-mix(in srgb, var(--eb-link, #0e6f8c) 10%, transparent);
+  border-radius: 4px;
+  padding: 0.15rem 0.35rem;
+}
+
+.eb-footnote-item__body > p {
+  display: inline;
+  margin: 0;
+}
+
+.eb-footnote-item__backref {
+  margin-left: 0.35rem;
+  color: var(--eb-link, #0e6f8c);
+  text-decoration: none;
+  font-size: 0.85em;
+}
+
+.eb-footnote-item__backref:hover {
+  text-decoration: underline;
+}
+
+
+/* ==========================================================================
+   Prohibited-Line-Start Punctuation Glue & Unified QED Fallback
+   ========================================================================== */
+.eb-punc-glue {
+  white-space: nowrap;
+}
+
+/* Keep KaTeX's own break points. An indivisible expression can scroll
+   locally even when nested inside a narrow exercise or a numbered list. */
+@media screen and (max-width: 767px) {
+  .eb-prose .eb-punc-glue {
+    white-space: normal;
+  }
+
+  /* Reserve the final punctuation column even when the formula scrolls. */
+  .eb-prose .eb-punc-glue:has(> .eb-punc) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto) auto;
+    align-items: baseline;
+    max-width: 100%;
+  }
+
+  .eb-punc-glue > .eb-katex-inline { min-width: 0; }
+
+  .eb-prose .katex:not(.katex-display > .katex, .eb-symbol-card__sym .katex) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    max-width: calc(100% + .5em);
+    /* Include both gutters so a short expression never wraps inside its own padding. */
+    padding: .4em .25em;
+    margin: -.4em -.25em;
+    vertical-align: baseline;
+    overflow: auto;
+  }
+}
+
+.eb-proof__qed-inline {
+  float: right;
+  color: var(--eb-env-proof-accent);
+  font-size: 0.95em;
+  line-height: 1;
+  margin-left: 0.5rem;
+  margin-top: 0.35em;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Semantic Ordered Lists: (a)(b)(c), (i)(ii)(iii), and Custom Markers
+   ========================================================================== */
+.eb-prose ol.eb-ol-alpha,
+.eb-prose ol.eb-ol-roman,
+.eb-prose ol.eb-ol-custom {
+  list-style: none;
+  padding-inline-start: 2.35em;
+  margin: 0.65rem 0 0.9rem;
+}
+
+.eb-prose ol.eb-ol-alpha {
+  counter-reset: eb-alpha;
+}
+
+.eb-prose ol.eb-ol-alpha > li {
+  position: relative;
+  counter-increment: eb-alpha;
+}
+
+.eb-prose ol.eb-ol-alpha > li::before {
+  content: '(' counter(eb-alpha, lower-alpha) ')';
+  position: absolute;
+  left: -2.35em;
+  width: 2em;
+  text-align: right;
+  font-weight: 600;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-prose ol.eb-ol-roman {
+  counter-reset: eb-roman;
+}
+
+.eb-prose ol.eb-ol-roman > li {
+  position: relative;
+  counter-increment: eb-roman;
+}
+
+.eb-prose ol.eb-ol-roman > li::before {
+  content: '(' counter(eb-roman, lower-roman) ')';
+  position: absolute;
+  left: -2.35em;
+  width: 2em;
+  text-align: right;
+  font-weight: 600;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-prose ol.eb-ol-custom > li {
+  position: relative;
+}
+
+.eb-prose ol.eb-ol-custom > li::before {
+  content: attr(data-marker);
+  position: absolute;
+  left: -2.35em;
+  width: 2em;
+  text-align: right;
+  font-weight: 600;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-sidebar-link__sec--ex,
+.eb-book-toc__sec--ex {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}

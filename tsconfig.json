@@ -1,0 +1,14 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "paths": { "@eb/site": ["./src/theme.ts"] } },
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "packages/**/*"
+  ],
+  "exclude": [
+    "dist",
+    "dist-epub",
+    "node_modules"
+  ]
+}

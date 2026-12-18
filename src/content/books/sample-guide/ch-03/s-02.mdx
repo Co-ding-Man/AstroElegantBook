@@ -1,0 +1,44 @@
+---
+title: 每一盏灯都会亮吗
+description: 从裴蜀等式推导走遍圆环的条件。
+role: section
+chapter: 3
+section: '3.2'
+label: page:3-2
+order: 32
+---
+
+在 <Ref target="ex:five" variant="full" /> 中，我们算出 $3\cdot5-14=1$。这句话翻译成走法就是：每按三次开关，亮点都会在绕过一整圈后向前挪一格。反复这样做，当然可以走遍所有灯。
+
+<Theorem id="thm:lights" title="走遍圆环的条件">
+  圆环上有 $m$ 盏灯，$m\ge 2$。从 $0$ 号出发，每次顺时针跨正整数 $s$ 格。能到达每一盏灯，当且仅当 $s$ 与 $m$ 互素。
+</Theorem>
+
+<Proof>
+  如果能到达 $1$ 号灯，就有正整数 $k$ 使 $ks\equiv1\pmod m$。于是存在整数 $q$ 使 $ks-qm=1$，由 <Ref target="cor:coprime" variant="full" /> 可知两数互素。
+
+  反过来，若两数互素，则存在整数 $x,y$ 使 $xs+ym=1$。把 $x$ 除以 $m$ 的余数记为 $k$，便有 $ks\equiv1\pmod m$。因为 $m\ge2$，所以 $k$ 不可能为零。每走 $k$ 步就相当于向前挪一格，重复即可到达任意位置。
+</Proof>
+
+<StepBox title="指定一盏灯，算出按键次数">
+  要到达 $9$ 号灯，先把三次一格的走法重复九遍，得到 $27$ 次。再减去 $14$ 次，因为这相当于少走了整整五圈。最后验算 $13\cdot5=65=4\cdot14+9$。
+</StepBox>
+
+<Proposition id="prop:period" number="3.A" title="第一次回到起点">
+  若 $s$ 与 $m$ 互素，第一次回到起点恰需 $m$ 步。
+</Proposition>
+
+<Proof>
+  设走了 $t$ 步回到起点，则 $m\mid ts$。取 $xs+ym=1$，两边乘以 $t$，可见 $m\mid t$。最小的正倍数是 $m$，而走 $m$ 步确实绕了 $s$ 圈。
+</Proof>
+
+<ProblemSet section="3.2">
+  <ExerciseItem id="task:skip" number="1">
+    步长改为 $6$，灯仍有 $14$ 盏。写出回到起点前的所有落点，说明奇数号灯为什么始终不会亮。
+  </ExerciseItem>
+  <ExerciseItem id="task:period" number="2">
+    设 $d=\gcd(s,m)$。把步长和灯数同时除以 $d$，利用 <Ref target="prop:period" variant="full" /> 说明第一次回到起点需要 $m/d$ 步。
+  </ExerciseItem>
+</ProblemSet>
+
+回到工坊，桌边能用多大的砖，灯圈里哪些位置能到达，都取决于两个数的最大公因数。最初留在桌角的那一小截，正是解开两道谜题的线索。

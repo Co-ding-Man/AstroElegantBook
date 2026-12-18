@@ -1,0 +1,167 @@
+/* Reader Typography Settings (`Aa` popover in topbar) */
+.eb-reader-settings {
+  position: relative;
+}
+
+.eb-reader-settings__aa {
+  font-family: var(--eb-font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.eb-reader-settings__panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 70;
+  width: 17.5rem;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - var(--eb-topbar-height) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid var(--eb-color-border-default);
+  border-radius: var(--eb-radius-lg);
+  background: var(--eb-color-page-bg);
+  box-shadow: var(--eb-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.eb-reader-settings__panel[hidden] {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .eb-topbar__inner--book {
+    padding-inline: max(.5rem, env(safe-area-inset-left)) max(.5rem, env(safe-area-inset-right));
+    gap: .5rem;
+  }
+  .eb-topbar__inner--book .eb-topbar__right { gap: .375rem; }
+  .eb-topbar__inner--book [data-theme-toggle] { display: none; }
+  .eb-topbar__inner--book :is(.eb-mobile-menu-btn, .eb-search-trigger, .eb-reader-settings__trigger) {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .eb-topbar__inner--book .eb-reader-settings { position: static; }
+  .eb-reader-settings__panel {
+    top: calc(100% + .25rem);
+    right: max(.5rem, env(safe-area-inset-right));
+    left: max(.5rem, env(safe-area-inset-left));
+    margin-left: auto;
+    width: auto;
+    max-width: 22rem;
+    max-height: calc(100dvh - var(--eb-topbar-height) - 1rem - env(safe-area-inset-bottom));
+  }
+  .eb-reader-settings__opt { min-height: 2.75rem; }
+}
+
+.eb-reader-settings__panel { white-space: normal; }
+
+.eb-reader-settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.eb-reader-settings__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-reader-settings__value {
+  font-family: var(--eb-font-mono);
+  font-size: 0.75rem;
+  color: var(--eb-color-link);
+}
+
+.eb-reader-settings__scales {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.eb-reader-settings__fonts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.eb-reader-settings__themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.eb-reader-settings__toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.eb-reader-settings__opt--sepia {
+  background: #f5eedb;
+  color: #3a2e1f;
+}
+
+.eb-reader-settings__opt {
+  padding: 0.34rem 0.25rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-color-surface-subtle);
+  color: var(--eb-color-page-fg);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.eb-reader-settings__opt--serif {
+  font-family: var(--eb-font-serif);
+}
+
+.eb-reader-settings__opt--full {
+  width: 100%;
+  text-align: center;
+  padding: 0.38rem 0.5rem;
+}
+
+.eb-reader-settings__opt:hover {
+  border-color: var(--eb-color-border-strong);
+}
+
+.eb-reader-settings__opt.is-active {
+  border-color: var(--eb-color-link);
+  background: color-mix(in srgb, var(--eb-color-link) 12%, var(--eb-color-page-bg));
+  color: var(--eb-color-link);
+  font-weight: 700;
+}
+
+.eb-search-trigger__label {
+  display: none;
+}
+
+.eb-search-trigger__kbd {
+  display: none;
+  font-family: var(--eb-font-mono);
+  font-size: 0.7rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: var(--eb-radius-sm);
+  border: 1px solid var(--eb-color-border-subtle);
+  background: var(--eb-color-page-bg);
+}
+
+@media (min-width: 640px) {
+  .eb-search-trigger__label,
+  .eb-search-trigger__kbd {
+    display: inline;
+  }
+}

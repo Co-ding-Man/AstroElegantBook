@@ -1,0 +1,17 @@
+---
+export interface Props {
+  id: string | number;
+}
+
+const { id } = Astro.props;
+const fnId = String(id).trim();
+---
+
+<li id={`fn-${fnId}`} tabindex="-1" class="eb-footnote-item" value={Number.isFinite(Number(fnId)) ? Number(fnId) : undefined}>
+  <div class="eb-footnote-item__body">
+    <slot />
+    <a href={`#fnref-${fnId}`} class="eb-footnote-item__backref" aria-label={`返回正文脚注 ${fnId}`} title="返回正文">
+      ↩
+    </a>
+  </div>
+</li>

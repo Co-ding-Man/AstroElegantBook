@@ -1,0 +1,83 @@
+.eb-page-toc__heading {
+  font-weight: 650;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-page-toc__points {
+  list-style: none;
+  padding: 0 0 0 .65rem;
+  margin: 0 0 .55rem;
+}
+
+.eb-page-toc__link--env {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.42rem;
+}
+
+.eb-page-toc__dot {
+  flex-shrink: 0;
+  width: 0.44rem;
+  height: 0.44rem;
+  margin-top: 0.46em;
+  border-radius: 999px;
+  background: var(--eb-color-border-strong);
+}
+
+.eb-page-toc__dot--def {
+  background: var(--eb-book-main, var(--eb-env-definition-border));
+}
+
+.eb-page-toc__dot--thm {
+  background: var(--eb-book-second, var(--eb-env-theorem-border));
+}
+
+.eb-page-toc__dot--prop {
+  background: var(--eb-book-third, var(--eb-env-orange-border));
+}
+
+.eb-page-toc__dot--ex {
+  background: var(--eb-color-muted-fg);
+}
+
+.eb-page-toc__env-text {
+  min-width: 0;
+  line-height: 1.45;
+}
+
+/* Subtle desktop-only keyboard shortcut keycap hints on pagination cards */
+.eb-pagination__dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.eb-kbd-hint {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .eb-kbd-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--eb-color-border-subtle);
+    border-radius: 3px;
+    background: var(--eb-color-page-bg);
+    color: var(--eb-color-muted-fg);
+    font-family: var(--eb-font-mono);
+    font-size: 0.68rem;
+    line-height: 1;
+    opacity: 0.55;
+    transition: opacity 0.14s ease, border-color 0.14s ease;
+  }
+
+  .eb-pagination__card:hover .eb-kbd-hint,
+  .eb-pagination__card:focus-visible .eb-kbd-hint {
+    opacity: 0.9;
+    border-color: var(--eb-color-border-default);
+  }
+}

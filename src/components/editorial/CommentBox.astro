@@ -1,0 +1,22 @@
+---
+import { renderInlineMathHtml } from '../../lib/katexInline';
+
+export interface Props {
+  title?: string;
+  layout?: 'margin' | 'inline';
+}
+
+const { title, layout = 'margin' } = Astro.props;
+const titleHtml = title ? renderInlineMathHtml(title) : '';
+---
+
+<aside
+  class:list={['eb-commentbox', layout === 'inline' && 'eb-commentbox--inline']}
+  role="note"
+  aria-label={title ?? '旁注'}
+>
+  {titleHtml && <div class="eb-commentbox__title" set:html={titleHtml} />}
+  <div class="eb-commentbox__body">
+    <slot />
+  </div>
+</aside>

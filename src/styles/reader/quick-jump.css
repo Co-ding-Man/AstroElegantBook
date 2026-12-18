@@ -1,0 +1,114 @@
+/* ==========================================================================
+   SearchModal Quick Jump (`3.21` / `5D` / `习题 5D 21`) & PageToc Theorem Outline
+   ========================================================================== */
+.eb-quick-jump__fallback-input {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.65rem;
+  border: 1px solid var(--eb-color-border-default);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-page-bg);
+  color: var(--eb-color-page-fg);
+  font-size: 0.94rem;
+}
+
+.eb-search-modal__hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-quick-jump {
+  margin-bottom: 0.85rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+  overflow: hidden;
+}
+
+.eb-quick-jump__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.38rem 0.75rem;
+  border-bottom: 1px solid var(--eb-color-border-subtle);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-quick-jump__kbd {
+  font-family: var(--eb-font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.eb-quick-jump__list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+}
+
+.eb-quick-jump__link {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--eb-radius-sm);
+  color: var(--eb-color-page-fg);
+  text-decoration: none;
+  font-size: 0.86rem;
+  transition: background-color 0.12s ease;
+}
+
+.eb-quick-jump__link:hover,
+.eb-quick-jump__link.is-selected {
+  background: color-mix(in srgb, var(--eb-color-link) 12%, var(--eb-color-page-bg));
+  color: var(--eb-color-page-fg);
+}
+
+.eb-quick-jump__badge {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--eb-radius-sm);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--eb-color-surface-muted);
+  color: var(--eb-color-page-fg);
+}
+
+.eb-quick-jump__badge--definition,
+.eb-quick-jump__badge--notation {
+  background: color-mix(in srgb, var(--eb-env-definition-border) 15%, var(--eb-color-page-bg));
+  color: var(--eb-env-definition-title);
+}
+
+.eb-quick-jump__badge--theorem,
+.eb-quick-jump__badge--lemma,
+.eb-quick-jump__badge--corollary {
+  background: color-mix(in srgb, var(--eb-book-second, var(--eb-env-theorem-border)) 15%, var(--eb-color-page-bg));
+  color: var(--eb-book-second-text, var(--eb-env-theorem-title));
+}
+
+.eb-quick-jump__badge--example,
+.eb-quick-jump__badge--exercise-item,
+.eb-quick-jump__badge--exercises {
+  background: color-mix(in srgb, var(--eb-env-orange-border) 14%, var(--eb-color-page-bg));
+  color: var(--eb-env-orange-title);
+}
+
+.eb-quick-jump__title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eb-quick-jump__loc {
+  flex-shrink: 0;
+  font-family: var(--eb-font-mono);
+  font-size: 0.74rem;
+  color: var(--eb-color-muted-fg);
+}

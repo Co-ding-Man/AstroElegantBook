@@ -1,0 +1,125 @@
+---
+import { bookParam } from '../../../lib/siteConfig';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { normalizeLabelId, toDomAnchor } from '@eb/book-core';
+import BookLayout from '../../../layouts/BookLayout.astro';
+import { bookMdxComponents } from '../../../components/mdxComponents';
+import {
+  createBookRenderContext,
+  getActiveBookIds,
+  getBookBundle,
+  resolveBookAndPageFromEntry,
+} from '../../../lib/bookRuntime';
+
+export async function getStaticPaths() {
+  const activeBooks = new Set(getActiveBookIds());
+  const entries = await getCollection('books');
+  const paths = [];
+
+  for (const entry of entries) {
+    const resolved = resolveBookAndPageFromEntry(entry);
+    if (!resolved) continue;
+    const { bookId, pageId, routeParam } = resolved;
+    if (!activeBooks.has(bookId)) continue;
+
+    // Skip book cover root index.mdx (handled by /books/[book]/index.astro)
+    if (!routeParam || routeParam.toLowerCase() === 'index') continue;
+
+    paths.push({
+      params: { book: bookParam(bookId), id: routeParam },
+      props: { entry, bookId, pageId },
+    });
+  }
+
+  return paths;
+}
+
+interface Props {
+  entry: CollectionEntry<'books'>;
+  bookId: string;
+  pageId: string;
+}
+
+const { entry, bookId, pageId } = Astro.props;
+const bundle = getBookBundle(bookId);
+const resolvedPageId =
+  bundle.manifest.byPageId[pageId]
+    ? pageId
+    : bundle.manifest.byPageId[`${pageId}/index`]
+      ? `${pageId}/index`
+      : pageId;
+const currentPage = bundle.manifest.byPageId[resolvedPageId];
+
+// Provide BookRenderContext to all MDX components rendered on this page
+Astro.locals.bookContext = createBookRenderContext(bookId, resolvedPageId, bundle);
+
+const { Content, headings } = await render(entry);
+
+// Preserve raw Markdown heading text (including `$...$` math) so PageToc renders clean KaTeX
+// instead of Astro's concatenated KaTeX MathML+HTML text (e.g. "Fn\mathbf{F}^nFn").
+function extractRawMarkdownHeadings(body: string | undefined): Array<{ depth: number; text: string; line: number }> {
+  if (!body) return [];
+  const out: Array<{ depth: number; text: string; line: number }> = [];
+  let inFence = false;
+  for (const [index, rawLine] of body.split(/\r?\n/).entries()) {
+    const line = rawLine.trim();
+    if (/^(`{3,}|~{3,})/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    const m = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+    if (m) {
+      out.push({ line: index + 1, depth: m[1].length, text: m[2].trim() });
+    }
+  }
+  return out;
+}
+
+const rawHeadings = extractRawMarkdownHeadings(entry.body);
+const displayHeadings =
+  rawHeadings.length === headings.length &&
+  rawHeadings.every((rh, idx) => rh.depth === headings[idx].depth)
+    ? headings.map((h, idx) => ({ ...h, ...rawHeadings[idx] }))
+    : headings;
+
+const pageAnchor =
+  currentPage?.rawLabels && currentPage.rawLabels.length > 0
+    ? toDomAnchor(normalizeLabelId(currentPage.rawLabels[0]))
+    : undefined;
+
+const TOC_ENV_KINDS = new Set([
+  'definition',
+  'notation',
+  'theorem',
+  'lemma',
+  'proposition',
+  'corollary',
+  'example',
+  'axiom',
+  'postulate',
+]);
+
+const pageEnvs = bundle.xref.all
+  .filter((t) => t.pageId === resolvedPageId && TOC_ENV_KINDS.has(t.kind))
+  .map((t) => ({
+    anchor: t.anchor,
+    line: t.sourceLoc?.line,
+    kind: t.kind,
+    kindLabel: t.kindLabel,
+    number: t.number,
+    title: t.title,
+  }));
+---
+
+<BookLayout
+  manifest={bundle.manifest}
+  pageTitle={currentPage?.title ?? entry.data.title}
+  description={currentPage?.description ?? entry.data.description}
+  currentPage={currentPage}
+  headings={displayHeadings}
+  pageEnvs={pageEnvs}
+>
+  {pageAnchor && <span id={pageAnchor} class="eb-page-anchor" aria-hidden="true"></span>}
+  <Content components={bookMdxComponents} />
+</BookLayout>

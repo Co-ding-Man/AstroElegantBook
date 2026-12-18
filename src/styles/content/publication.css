@@ -1,0 +1,328 @@
+/* ==========================================================================
+   Publication Book Cover, Hero & Colophon
+   ========================================================================== */
+.eb-book-card__edition {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--eb-color-surface-muted);
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-pub-hero {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-lg);
+  background: var(--eb-color-surface-subtle);
+  overflow: hidden;
+  margin-bottom: var(--eb-space-8);
+  box-shadow: var(--eb-shadow-sm);
+}
+
+.eb-pub-hero__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.eb-pub-hero__upper {
+  padding: var(--eb-space-6) var(--eb-space-6) var(--eb-space-5);
+}
+
+.eb-pub-hero__lower {
+  padding: var(--eb-space-5) var(--eb-space-6) var(--eb-space-6);
+}
+
+.eb-pub-hero__kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: var(--eb-space-3);
+}
+
+.eb-pub-hero__edition {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--eb-book-main, var(--eb-env-definition-border));
+  letter-spacing: 0.02em;
+}
+
+.eb-pub-hero__license-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--eb-color-border-default);
+  background: var(--eb-color-page-bg);
+  color: var(--eb-color-muted-fg) !important;
+  font-family: var(--eb-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.eb-pub-hero__license-pill:hover {
+  border-color: var(--eb-color-link);
+  color: var(--eb-color-link) !important;
+}
+
+.eb-pub-hero__subtitle {
+  margin: 0;
+  font-family: Georgia, var(--eb-font-serif);
+  font-style: italic;
+  font-size: clamp(1rem, 1.1vw + 0.78rem, 1.22rem);
+  color: var(--eb-color-muted-fg);
+  line-height: 1.4;
+}
+
+.eb-pub-hero__rule {
+  margin: 0.65rem 0 0.9rem !important;
+  border: 0 !important;
+  height: 1.5px;
+  background: color-mix(in srgb, var(--eb-color-page-fg) 70%, transparent);
+}
+
+.eb-pub-hero__title {
+  margin: 0;
+  font-family: var(--eb-font-serif);
+  font-size: clamp(1.75rem, 2.3vw + 0.95rem, 2.35rem);
+  font-weight: 700;
+  line-height: 1.26;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-pub-hero__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.75rem;
+  margin: 0 0 var(--eb-space-4);
+}
+
+.eb-pub-hero__credit-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.96rem;
+}
+
+.eb-pub-hero__credit-row dt {
+  font-weight: 700;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-pub-hero__credit-row dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-pub-hero__desc {
+  margin: 0 0 var(--eb-space-5);
+  font-size: 0.96rem;
+  line-height: 1.8;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-pub-hero__formula-box {
+  margin: 0 0 var(--eb-space-5);
+  padding: 0.8rem 1rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--eb-color-border-default) 75%, transparent);
+  border-radius: var(--eb-radius-md);
+  background: color-mix(in srgb, var(--eb-color-page-bg) 82%, transparent);
+}
+
+.eb-pub-hero__formula {
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.eb-pub-hero__formula .katex-display {
+  margin: 0.15rem 0 0.45rem !important;
+}
+
+.eb-pub-hero__formula-note {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: var(--eb-color-muted-fg);
+  text-align: center;
+}
+
+.eb-pub-hero__formula-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.eb-pub-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* Standalone web reading highlights */
+.eb-pub-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--eb-space-3);
+  margin: 0 0 var(--eb-space-8);
+}
+
+@media (max-width: 767px) {
+  .eb-pub-hero__upper,
+  .eb-pub-hero__lower {
+    padding: var(--eb-space-5) var(--eb-space-4);
+  }
+
+  .eb-pub-features {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eb-pub-feature {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+}
+
+.eb-pub-feature__title {
+  font-family: var(--eb-font-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--eb-color-page-fg);
+  margin-bottom: 0.3rem;
+}
+
+.eb-pub-feature__desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.65;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-pub-feature__desc kbd {
+  font-family: var(--eb-font-mono);
+  font-size: 0.74rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--eb-color-border-default);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-color-page-bg);
+}
+
+/* Publication Colophon (Author, Translators & License) */
+.eb-colophon {
+  margin: 0 0 var(--eb-space-8);
+  scroll-margin-top: 5rem;
+}
+
+.eb-colophon__heading {
+  margin: 0 0 var(--eb-space-4) !important;
+  padding-bottom: var(--eb-space-2) !important;
+  border-bottom: 1px solid var(--eb-color-border-subtle) !important;
+  font-size: 1.25rem !important;
+}
+
+.eb-colophon__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--eb-space-4);
+  margin-bottom: var(--eb-space-4);
+}
+
+@media (max-width: 639px) {
+  .eb-colophon__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eb-colophon__card {
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.eb-colophon__card-title {
+  margin: 0 !important;
+  font-size: 0.96rem !important;
+  font-weight: 700;
+  color: var(--eb-color-page-fg);
+}
+
+.eb-colophon__card-sub {
+  margin: 0 !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-colophon__card-note {
+  margin: 0.15rem 0 0.35rem !important;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-colophon__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin-top: auto;
+  font-size: 0.83rem;
+}
+
+.eb-colophon__link {
+  font-family: var(--eb-font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.eb-colophon__mail {
+  font-family: var(--eb-font-mono);
+  font-size: 0.78rem;
+  color: var(--eb-color-muted-fg) !important;
+}
+
+.eb-colophon__license {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.85rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-page-bg);
+}
+
+.eb-colophon__cc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-color-surface-muted);
+  border: 1px solid var(--eb-color-border-default);
+  font-family: var(--eb-font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--eb-color-page-fg);
+  white-space: nowrap;
+}
+
+.eb-colophon__license-text {
+  margin: 0 !important;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--eb-color-muted-fg);
+}
+
+.eb-toc-anchor-wrap {
+  scroll-margin-top: 5rem;
+}

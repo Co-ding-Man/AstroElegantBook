@@ -1,0 +1,14 @@
+---
+import IconHash from '@lucide/astro/icons/hash';
+interface Props {
+  anchor: string;
+  label: string;
+  class: string;
+}
+
+const { anchor, label, class: className } = Astro.props;
+---
+
+<a class={className} href={`#${anchor}`} aria-label={`复制${label}的链接`} title="复制直达链接">
+  <IconHash size="1em" stroke-width="1.6" aria-hidden="true" focusable="false" />
+</a>

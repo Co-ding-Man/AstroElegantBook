@@ -1,0 +1,45 @@
+---
+title: 一行能排几块砖
+description: 从排满一行到同时铺满两条边。
+role: section
+chapter: 1
+section: '1.1'
+label: page:1-1
+order: 11
+---
+
+<Definition id="def:divides">
+  <Fragment slot="title">整除与记号 $d\mid a$</Fragment>
+  给定正整数 $d$ 和整数 $a$。如果能找到整数 $k$ 使 $a=kd$，就说 $d$ **整除** $a$，写作 $d\mid a$。此时也称 $d$ 为 $a$ 的一个约数。<IndexMark term="整除" group="main" /><IndexMark term="约数" group="main" /><IndexMark term="divides" display="$d\mid a$" group="symbol" />
+</Definition>
+
+<CommentBox title="记号的方向">
+读 $7\mid 84$ 时，先读「七」，再读「整除八十四」。竖线左边是砖的边长，右边是要铺的长度。
+</CommentBox>
+
+<Example id="ex:edge" title="把两条边放在一起看">
+  $84=14\cdot 6$，$30=5\cdot 6$。一行排 $14$ 块，共排 $5$ 行，正好用去 $70$ 块砖。我们找到了一个可行的方案，还没有证明它最大。
+</Example>
+
+<Proposition id="prop:combine" title="整除可以沿加减传递">
+  若 $d\mid a$ 且 $d\mid b$，那么对任意整数 $x,y$，都有 $d\mid (xa+yb)$。
+</Proposition>
+
+<Proof>
+  由 <Ref target="def:divides" variant="full" />，可写 $a=kd$，$b=nd$。于是
+  $$
+  xa+yb=(xk+yn)d.
+  $$
+  括号内的数是整数，即使 $x$ 或 $y$ 为负数也一样。
+</Proof>
+
+这个命题能缩短尺子。凡是能量尽 $84$ 和 $30$ 的长度，也一定能量尽 $84-2\cdot30=24$。反过来还成立吗？
+
+<ProblemSet section="1.1">
+  <ExerciseItem id="task:zero" number="1">
+    为什么每个正整数都整除 $0$？若把 $0$ 换成 $1$，哪些正整数仍然符合条件？
+  </ExerciseItem>
+  <ExerciseItem id="task:restore" number="2">
+    已知 $d\mid 30$ 且 $d\mid 24$。把 $84$ 写成这两个数的组合，证明 $d\mid 84$。
+  </ExerciseItem>
+</ProblemSet>

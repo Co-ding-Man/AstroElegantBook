@@ -1,0 +1,52 @@
+---
+title: 倒着读计算单
+description: 把最大公因数写成两个原数的整数组合。
+role: section
+chapter: 2
+section: '2.2'
+label: page:2-2
+order: 22
+---
+
+从上一节计算单里最后一个非零余数出发，先把 $6$ 写成 $30-24$，再把 $24$ 换成 $84-2\cdot30$。整理得到
+
+<Equation id="eq:certificate" numbered>
+$$
+6=3\cdot30-84.
+$$
+</Equation>
+
+现在只用一行就能说服顾客。任何合用的砖边长都必须整除右边，因而至多为 $6$。再摆出一块边长 $6$ 的砖，说明它确实合用，证明就完成了。
+
+<Theorem id="thm:bezout" title="裴蜀等式">
+  对正整数 $a,b$，总有整数 $x,y$ 使
+  $$
+  ax+by=\gcd(a,b).
+  $$
+  <IndexMark term="裴蜀等式" group="main" />
+</Theorem>
+
+<Proof>
+  开始时 $a=1\cdot a+0\cdot b$，$b=0\cdot a+1\cdot b$。如果当前的两个数都能写成 $a,b$ 的整数组合，那么用前者减去后者的整数倍得到的余数也能这样写。由 <Ref target="thm:euclid" variant="full" />，计算结束时最后的非零数就是所求的最大公因数。
+</Proof>
+
+<Corollary id="cor:coprime" title="互素的判据">
+  两个正整数互素，即最大公因数为 $1$，当且仅当它们的某个整数组合等于 $1$。<IndexMark term="互素" group="main" />
+</Corollary>
+
+<Proof>
+  一个方向由 <Ref target="thm:bezout" variant="full" /> 给出。另一个方向只需注意公因数也必须整除 $1$。
+</Proof>
+
+<Example id="ex:five" title="提前试一试灯的数量">
+  $14=2\cdot5+4$，$5=4+1$。把第一式中的余数代回第二式，得到 $1=3\cdot5-14$。这里的系数 $3$ 很快会派上用场。
+</Example>
+
+<ProblemSet section="2.2">
+  <ExerciseItem id="task:bezout" number="1">
+    将 <Ref target="task:measure" variant="full" /> 的最大公因数写成 $91$ 与 $35$ 的整数组合。
+  </ExerciseItem>
+  <ExerciseItem id="task:more" number="2">
+    式 <Ref target="eq:certificate" variant="paren" /> 中的系数是唯一的吗？试着把 $30$ 的系数增加 $14$，再调整另一个系数。
+  </ExerciseItem>
+</ProblemSet>

@@ -1,0 +1,19 @@
+---
+import { resolveIndexMarkAnchor } from '../../lib/bookRuntime';
+
+export interface Props {
+  term: string;
+  subterm?: string;
+  display?: string;
+  sortKey?: string;
+  group?: 'main' | 'symbol';
+  see?: string;
+  id?: string;
+}
+
+const { term, subterm, group = 'main', see, id } = Astro.props;
+const ctx = Astro.locals.bookContext;
+const anchor = resolveIndexMarkAnchor(ctx, { term, subterm, group, see, id });
+---
+
+<span id={anchor} class="eb-index-anchor" data-index-term={term} aria-hidden="true"></span>

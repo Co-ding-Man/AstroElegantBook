@@ -1,0 +1,18 @@
+---
+import { bookParam, resolveBookParam } from '../../../lib/siteConfig';
+import { getActiveBookIds, getBookBundle } from '../../../lib/bookRuntime';
+
+export function getStaticPaths() {
+  const pages = import.meta.glob('../../../books/*/theme/Copyright.astro');
+  return getActiveBookIds()
+    .filter(book => pages[`../../../books/${book}/theme/Copyright.astro`])
+    .map(book => ({ params: { book: bookParam(book) } }));
+}
+
+const pages = import.meta.glob<{ default: typeof import('../../../components/book/BookCoverView.astro').default }>(
+  '../../../books/*/theme/Copyright.astro',
+);
+const book = resolveBookParam(Astro.params.book!);
+const { default: RightsPage } = await pages[`../../../books/${book}/theme/Copyright.astro`]();
+---
+<RightsPage bundle={getBookBundle(book)} />

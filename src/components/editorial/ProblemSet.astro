@@ -1,0 +1,23 @@
+---
+import { renderInlineMathHtml } from '../../lib/katexInline';
+
+export interface Props {
+  section?: string;
+  title?: string;
+}
+
+const { section, title } = Astro.props;
+const headingText = title ?? (section ? `习题 ${section}` : '习题');
+const headingHtml = renderInlineMathHtml(headingText);
+---
+
+<section class="eb-problem-set" aria-label={headingText}>
+  <header class="eb-problem-set__header">
+    <span class="eb-problem-set__rule" aria-hidden="true"></span>
+    <h2 class="eb-problem-set__title" set:html={headingHtml} />
+    <span class="eb-problem-set__rule" aria-hidden="true"></span>
+  </header>
+  <div class="eb-problem-set__list" role="list">
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,45 @@
+{
+  "id": "sample-guide",
+  "title": "初等数论拾趣",
+  "subtitle": "从一块花砖到一圈灯",
+  "authors": [
+    "AstroElegantBook contributors"
+  ],
+  "description": "一间小工坊接到两件活：给长方形桌面铺砖，给圆形招牌排灯。跟着工匠量尺寸、试步长，看看余数怎样把两个问题连在一起。",
+  "language": "zh-CN",
+  "sourceMode": "mdx",
+  "counterPolicy": {
+    "resetOn": "chapter",
+    "groups": {
+      "theoremLike": [
+        "definition",
+        "theorem",
+        "lemma",
+        "proposition",
+        "corollary",
+        "axiom",
+        "postulate",
+        "notation",
+        "example"
+      ],
+      "equation": [
+        "equation"
+      ]
+    },
+    "unnumbered": [
+      "proof",
+      "remark",
+      "hint",
+      "special",
+      "stepbox"
+    ],
+    "format": "chapter.seq"
+  },
+  "publication": {
+    "license": "CC BY 4.0",
+    "licenseText": "原创正文与插图由 AstroElegantBook contributors 提供。再利用时请保留署名、来源和许可链接，并注明修改。代码示例采用 MIT 许可。",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "coverEquation": "3\\cdot 5-1\\cdot 14=1",
+    "coverEquationNote": "在十四盏灯之间，每次跨五格。为什么三次就能到达相邻的灯？"
+  }
+}

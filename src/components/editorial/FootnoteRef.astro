@@ -1,0 +1,20 @@
+---
+export interface Props {
+  id: string | number;
+}
+
+const { id } = Astro.props;
+const fnId = String(id).trim();
+---
+
+<sup class="eb-fn-ref">
+  <a
+    id={`fnref-${fnId}`}
+    href={`#fn-${fnId}`}
+    class="eb-fn-ref__link"
+    data-fn-id={fnId}
+    aria-label={`脚注 ${fnId}`}
+  >
+    [{fnId}]
+  </a>
+</sup>

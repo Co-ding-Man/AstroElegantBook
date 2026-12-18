@@ -1,0 +1,47 @@
+---
+title: 绕过整圈以后
+description: 用整除定义同余，推导加法与乘法规则。
+role: section
+chapter: 3
+section: '3.1'
+label: page:3-1
+order: 31
+---
+
+<Definition id="def:mod" title="同余">
+  对正整数 $m$，若 $m\mid(a-b)$，就说整数 $a,b$ 模 $m$ 同余，记作
+  $$
+  a\equiv b\pmod{m}.
+  $$
+  <IndexMark term="同余" group="main" /><IndexMark term="cong" display="$\equiv$" group="symbol" />
+</Definition>
+
+由 <Ref target="thm:division" variant="full" />，把 $a,b$ 分别除以 $m$。若两数同余，余数之差也是 $m$ 的倍数，而它的绝对值小于 $m$，只能是 $0$。反过来，余数相同的两个数显然相差整倍的 $m$。
+
+<Example id="ex:counterclockwise" title="倒着走也行">
+  在十四盏灯的圆环上，逆时针走 $3$ 格和顺时针走 $11$ 格到达同一位置，因为 $-3\equiv11\pmod{14}$。
+</Example>
+
+<Proposition id="prop:rules" title="同余式可以相加、相乘">
+  若 $a\equiv b\pmod m$ 且 $c\equiv d\pmod m$，则
+  $$
+  a+c\equiv b+d\pmod m,\qquad ac\equiv bd\pmod m.
+  $$
+</Proposition>
+
+<Proof>
+  和的差是 $(a-b)+(c-d)$，积的差是 $c(a-b)+b(c-d)$。两者都能被 $m$ 整除。
+</Proof>
+
+<Remark title="能不能约掉相同的因子？">
+  $2\cdot1\equiv2\cdot8\pmod{14}$，但 $1$ 和 $8$ 并不同余。试着解释，为什么步长改为 $2$ 以后，走一次与走八次竟会落在同一盏灯上？
+</Remark>
+
+<ProblemSet section="3.1">
+  <ExerciseItem id="task:clock" number="1">
+    从 $0$ 号灯顺时针走 $100$ 格，再逆时针走 $31$ 格。停在哪一盏灯上？
+  </ExerciseItem>
+  <ExerciseItem id="task:power" number="2">
+    先计算 $5^2$ 除以 $14$ 的余数，再用 <Ref target="prop:rules" variant="full" /> 求 $5^4$ 除以 $14$ 的余数。
+  </ExerciseItem>
+</ProblemSet>

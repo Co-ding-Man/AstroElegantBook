@@ -1,0 +1,24 @@
+---
+import { renderInlineMathHtml } from '../../lib/katexInline';
+
+export interface Props {
+  attribution?: string;
+}
+
+const { attribution } = Astro.props;
+const hasAttrSlot = Astro.slots.has('attribution');
+const attrHtml = !hasAttrSlot && attribution ? renderInlineMathHtml(attribution) : '';
+const hasAttribution = hasAttrSlot || Boolean(attrHtml);
+---
+
+<blockquote class="eb-story-epigraph">
+  <div class="eb-story-epigraph__body">
+    <slot />
+  </div>
+  {hasAttribution && (
+    <footer class="eb-story-epigraph__attribution">
+      <span aria-hidden="true">——</span>
+      {hasAttrSlot ? <slot name="attribution" /> : <span set:html={attrHtml} />}
+    </footer>
+  )}
+</blockquote>

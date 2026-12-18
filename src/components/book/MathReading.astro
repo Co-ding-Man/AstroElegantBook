@@ -1,0 +1,114 @@
+---
+const {page, bookId} = Astro.props;
+---
+<div id="math-reading" class="eb-reader-settings__section" data-page={page} data-book={bookId} data-pagefind-ignore hidden>
+  <div class="eb-reader-settings__label" id="math-mode-label">公式读屏</div>
+  <div class="eb-reader-settings__themes" role="radiogroup" aria-labelledby="math-mode-label" aria-describedby="math-mode-help">
+    {['原生数学','中文简读','中文详读'].map((label,i) => (
+      <label>
+        <input class="eb-sr-only" type="radio" name="math-mode" value={['original','brief','full'][i]} checked={i === 0}/>
+        <span class="eb-reader-settings__opt">{label}</span>
+      </label>
+    ))}
+  </div>
+  <p id="math-mode-help"></p>
+  <button type="button" class="eb-reader-settings__opt eb-reader-settings__opt--full" aria-pressed="false" data-outline aria-describedby="math-outline-help">
+    公式结构与分段导航
+  </button>
+  <p id="math-outline-help">用读屏器按按钮浏览，或按 Tab 进入，↑ ↓ 切换公式，回车展开，Tab 离开。</p>
+  <p role="status" class="eb-sr-only"></p>
+  <dialog aria-labelledby="math-outline-title">
+    <form method="dialog">
+      <button type="button" data-prev-formula>上一式</button>
+      <button type="button" data-next-formula>下一式</button>
+      <button autofocus>返回正文</button>
+    </form>
+    <h2 id="math-outline-title">公式结构</h2>
+    <p data-formula-position role="status" aria-atomic="true"></p>
+    <div></div>
+  </dialog>
+</div>
+<style>
+  #math-reading[hidden] { display:none; }
+  label { position:relative; }
+  label span { display:grid; place-items:center; text-align:center; }
+  input:focus-visible + span { outline:2px solid var(--eb-color-link); outline-offset:2px; }
+  #math-mode-help, #math-outline-help { font-size:.78rem; line-height:1.55; color:var(--eb-color-muted-fg); white-space:normal; margin:0; }
+  dialog button { color:inherit; background:transparent; border:1px solid currentColor; border-radius:.4rem; padding:.35em .6em; cursor:pointer; }
+  dialog { margin:auto; width:min(38rem,94vw); max-height:85dvh; padding:1.2rem; border-radius:.7rem; line-height:1.8; overflow-wrap:anywhere; scroll-padding-top:4rem; color:var(--eb-color-page-fg); background:var(--eb-color-page-bg); }
+  dialog::backdrop { background:#0007; }
+  form { position:sticky; top:0; display:flex; flex-wrap:wrap; gap:.3rem; padding-block:.25rem; background:var(--eb-color-page-bg); z-index:2; }
+  form button { min-height:44px; font-size:.875rem; }
+  form button:last-child { margin-inline-start:auto; }
+  form button[aria-disabled="true"] { color:var(--eb-color-muted-fg); border-style:dashed; cursor:default; }
+  [data-formula-position] { font-size:.875rem; color:var(--eb-color-muted-fg); }
+  dialog :global(h3) { font-weight:bold; margin-top:1rem; }
+  dialog :global(summary) { cursor:pointer; padding:.4rem 0; min-height:44px; }
+  :global(.eb-math-text), dialog :global(.eb-sr-only) { user-select:none; }
+  :global(.eb-math-focused) { outline:2px solid var(--eb-color-link); outline-offset:2px; scroll-margin-block:calc(var(--eb-topbar-height) + 1rem); }
+  dialog :global(.eb-math-preview) { padding:.75rem; overflow-x:auto; background:var(--eb-color-surface-subtle); border-radius:var(--eb-radius-sm); }
+  dialog :global(.eb-math-preview math) { font-size:1.2em; }
+  dialog :global(.eb-math-preview > .katex) { display:block; width:max-content; margin-inline:auto; }
+  dialog :global(details) { border-bottom:1px solid var(--eb-color-border-subtle); }
+</style>
+<script>
+  import { readers } from 'virtual:book-readers';
+  const panel = document.querySelector<HTMLElement>('#math-reading');
+  const prose = document.querySelector<HTMLElement>('.eb-prose');
+  if (panel && prose?.querySelector('.katex')) {
+    const radios = Array.from(panel.querySelectorAll<HTMLInputElement>('input[name="math-mode"]'));
+    const toggle = panel.querySelector<HTMLButtonElement>('[data-outline]')!;
+    const help = panel.querySelector<HTMLElement>('#math-mode-help')!;
+    const status = panel.querySelector<HTMLElement>('[role="status"]')!;
+    const loadReader = readers[panel.dataset.book!];
+    const key = panel.dataset.book + ':math-reading';
+    let outline = false;
+    panel.hidden = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      const active = radios.find(r => r.value === saved.mode);
+      if (active) active.checked = true;
+      outline = saved.outline === true;
+    } catch { /* Preferences are optional. */ }
+    let apply: ((mode:string, outline:boolean)=>void) | undefined;
+    let loading: Promise<unknown> | undefined;
+    let version = 0;
+    async function update() {
+      const request = ++version;
+      const mode = radios.find(r => r.checked)?.value ?? 'original';
+      radios.forEach(r => r.nextElementSibling?.classList.toggle('is-active',r.checked));
+      toggle.classList.toggle('is-active',outline);
+      toggle.setAttribute('aria-pressed',String(outline));
+      help.textContent = mode === 'original' ? '使用读屏器自带的 MathML 导航。'
+        : mode === 'brief' ? '简化常用记号，省略部分大小写提示。' : '读出字母大小写、上下标和运算范围。';
+      try {
+        if (!apply && (mode !== 'original' || outline)) {
+          const path = panel!.dataset.readings;
+          if (path) loading ??= fetch(path,{signal:AbortSignal.timeout?.(1500)})
+            .then(response => response.ok ? response.json() : undefined)
+            .catch(() => undefined);
+          const [{prepare},rows,rules] = await Promise.all([import('../../client/reader/mathReading.mjs'),loading,loadReader()]);
+          if (request !== version) return;
+          apply = prepare(panel!,prose!,rows,rules);
+          loading = undefined;
+        }
+        apply?.(mode,outline);
+      } catch (error) {
+        if (request !== version) return;
+        console.error(error);
+        radios[0].checked = true;
+        outline = false;
+        apply = undefined;
+        await update();
+        help.textContent = status.textContent = '本页无法加载中文读法，已保留原式。';
+        return;
+      }
+      if (request > 1) {
+        try { localStorage.setItem(key,JSON.stringify({mode,outline})); } catch {}
+      }
+    }
+    toggle.addEventListener('click',()=>{ outline = !outline; update(); });
+    panel.addEventListener('change',update);
+    update();
+  }
+</script>

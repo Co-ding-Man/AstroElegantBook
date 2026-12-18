@@ -1,0 +1,15 @@
+---
+export interface Props {
+  title?: string;
+}
+
+const { title = '脚注' } = Astro.props;
+---
+
+<section class="eb-footnotes" aria-label={title}>
+  <hr class="eb-footnotes__rule" />
+  <h2 class="eb-footnotes__heading">{title}</h2>
+  <ol class="eb-footnotes__list">
+    <slot />
+  </ol>
+</section>

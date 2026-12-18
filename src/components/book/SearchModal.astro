@@ -1,0 +1,364 @@
+---
+import IconX from '@lucide/astro/icons/x';
+import { bookBase } from '@eb/book-core';
+export interface Props {
+  bookId?: string;
+}
+
+const { bookId } = Astro.props;
+const xrefIndexUrl = bookId ? `${bookBase(bookId)}xref-index.json` : '';
+---
+
+<div
+  id="eb-search-modal"
+  class="eb-search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="eb-search-modal-title"
+  data-xref-url={xrefIndexUrl}
+  hidden
+>
+  <div class="eb-search-modal__backdrop" data-search-close></div>
+  <div class="eb-search-modal__dialog">
+    <header class="eb-search-modal__header">
+      <h2 id="eb-search-modal-title" class="eb-search-modal__title">站内检索 · 编号直达</h2>
+      <button
+        type="button"
+        class="eb-icon-btn"
+        data-search-close
+        aria-label="关闭搜索"
+      >
+        <IconX size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+      </button>
+    </header>
+    <div class="eb-search-modal__body">
+      <div id="eb-search-fallback" class="eb-search-modal__fallback" hidden>
+        <label class="eb-sr-only" for="eb-quick-jump-input">输入编号或章节名快速跳转</label>
+        <input
+          id="eb-quick-jump-input"
+          type="search"
+          class="eb-quick-jump__fallback-input"
+          placeholder="输入定理/定义/公式/习题编号（如 3.21、5D、5D 21）…"
+          autocomplete="off"
+        />
+        <p class="eb-search-modal__hint">
+          全文检索暂时不可用，仍可按编号或章节名查找。
+        </p>
+      </div>
+      <div id="eb-quick-jump" class="eb-quick-jump" hidden>
+        <div class="eb-quick-jump__header">
+          <span>编号与章节直达</span>
+          <span class="eb-quick-jump__kbd">↑ ↓ 选择，回车直达</span>
+        </div>
+        <ul id="eb-quick-jump-list" class="eb-quick-jump__list" role="listbox" aria-label="编号快速跳转结果"></ul>
+      </div>
+      <div id="eb-pagefind-container"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import type { QuickJumpItem } from '../../lib/quickJump';
+
+  let pagefindInitialized = false;
+  let xrefItems: QuickJumpItem[] | null = null;
+  let xrefLoading: Promise<QuickJumpItem[]> | null = null;
+  let activeQuickResults: QuickJumpItem[] = [];
+  let selectedQuickIdx = 0;
+
+  async function ensureXrefIndex(): Promise<QuickJumpItem[]> {
+    if (xrefItems) return xrefItems;
+    if (xrefLoading) return xrefLoading;
+    const modal = document.getElementById('eb-search-modal');
+    const url = modal?.dataset.xrefUrl;
+    if (!url) return [];
+    xrefLoading = fetch(url, { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!Array.isArray(data)) return [];
+        xrefItems = data;
+        return xrefItems;
+      })
+      .catch(() => [])
+      .finally(() => { xrefLoading = null; });
+    return xrefLoading;
+  }
+
+  function scoreQuickJump(item: QuickJumpItem, q: string): number {
+    if (!q) return 0;
+    const n = item.n.toLowerCase();
+    const l = item.l.toLowerCase();
+    const t = item.t.toLowerCase();
+    const p = item.p.toLowerCase();
+    const compactQ = q.replace(/[\s()（）第题节章]+/g, '');
+    const compactN = n.replace(/[\s()（）第题节章]+/g, '');
+
+    if (n === q || (compactQ.length >= 2 && compactN === compactQ)) return 1000;
+    if (l === q) return 950;
+    // Match exercise queries like "5d 21", "习题 5d 21", "5d.21"
+    if (item.k === 'exercise-item') {
+      const m = q.match(/(\d+[a-z]?)\s*[.\-·第\s]+\s*(\d+)/i);
+      if (m) {
+        const expected = `${m[1].toLowerCase()} ${m[2]}`;
+        if (n === expected) return 990;
+      }
+    }
+    if (n.startsWith(q) || (compactQ.length >= 2 && compactN.startsWith(compactQ))) return 800;
+    if (l.includes(q)) return 650;
+    if (t && t === q) return 750;
+    if (t && t.includes(q)) return 520;
+    if (p && p.includes(q) && q.length >= 2) return 300;
+    return 0;
+  }
+
+  function renderQuickJump(query: string) {
+    const wrap = document.getElementById('eb-quick-jump');
+    const list = document.getElementById('eb-quick-jump-list');
+    if (!wrap || !list) return;
+
+    const trimmed = query.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!trimmed || !xrefItems || xrefItems.length === 0) {
+      wrap.hidden = true;
+      list.innerHTML = '';
+      activeQuickResults = [];
+      selectedQuickIdx = 0;
+      return;
+    }
+
+    const scored: Array<{ item: QuickJumpItem; score: number }> = [];
+    for (const item of xrefItems) {
+      const score = scoreQuickJump(item, trimmed);
+      if (score > 0) scored.push({ item, score });
+    }
+
+    scored.sort((a, b) => b.score - a.score || a.item.n.length - b.item.n.length);
+    activeQuickResults = scored.slice(0, 7).map((s) => s.item);
+    selectedQuickIdx = 0;
+
+    if (activeQuickResults.length === 0) {
+      wrap.hidden = true;
+      list.innerHTML = '';
+      return;
+    }
+
+    list.innerHTML = '';
+    activeQuickResults.forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.className = 'eb-quick-jump__item';
+      const a = document.createElement('a');
+      a.href = item.u;
+      a.className = `eb-quick-jump__link${idx === 0 ? ' is-selected' : ''}`;
+      a.setAttribute('role', 'option');
+      a.setAttribute('aria-selected', String(idx === 0));
+
+      const badge = document.createElement('span');
+      badge.className = `eb-quick-jump__badge eb-quick-jump__badge--${item.k}`;
+      badge.textContent = item.l;
+
+      const title = document.createElement('span');
+      title.className = 'eb-quick-jump__title';
+      title.textContent = item.t || item.p;
+
+      const loc = document.createElement('span');
+      loc.className = 'eb-quick-jump__loc';
+      loc.textContent = item.t && item.p ? item.p : '';
+
+      a.append(badge, title, loc);
+      a.addEventListener('click', () => closeSearchModal(false));
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    wrap.hidden = false;
+  }
+
+  function updateQuickSelection(nextIdx: number) {
+    const list = document.getElementById('eb-quick-jump-list');
+    if (!list || activeQuickResults.length === 0) return;
+    selectedQuickIdx = (nextIdx + activeQuickResults.length) % activeQuickResults.length;
+    const links = list.querySelectorAll<HTMLAnchorElement>('.eb-quick-jump__link');
+    links.forEach((el, i) => {
+      const active = i === selectedQuickIdx;
+      el.classList.toggle('is-selected', active);
+      el.setAttribute('aria-selected', String(active));
+      if (active) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function bindQuickJumpInput(input: HTMLInputElement) {
+    if (input.dataset.quickJumpBound === 'true') return;
+    input.dataset.quickJumpBound = 'true';
+    input.addEventListener('input', () => {
+      renderQuickJump(input.value);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229 || activeQuickResults.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateQuickSelection(selectedQuickIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateQuickSelection(selectedQuickIdx - 1);
+      } else if (e.key === 'Enter') {
+        const chosen = activeQuickResults[selectedQuickIdx];
+        if (chosen) {
+          e.preventDefault();
+          closeSearchModal(false);
+          window.location.href = chosen.u;
+        }
+      }
+    });
+  }
+
+  let pagefindLoading: Promise<void> | undefined;
+  async function ensurePagefindLoaded() {
+
+    const container = document.getElementById('eb-pagefind-container');
+    const fallback = document.getElementById('eb-search-fallback');
+    if (!container) return;
+
+    try {
+      // Remove failed resources so the next opening can retry.
+      if (!document.getElementById('eb-pagefind-css')) {
+        const link = document.createElement('link');
+        link.id = 'eb-pagefind-css';
+        link.rel = 'stylesheet';
+        link.href = '/pagefind/pagefind-ui.css';
+        link.onerror = () => link.remove();
+        document.head.appendChild(link);
+      }
+
+      if (pagefindInitialized) return;
+      const scriptUrl = '/pagefind/pagefind-ui.js';
+
+      await new Promise<void>((resolve, reject) => {
+        if ((window as any).PagefindUI) {
+          resolve();
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = scriptUrl;
+        script.onload = () => resolve();
+        script.onerror = () => {
+          script.remove();
+          reject(new Error('Failed to load pagefind-ui.js'));
+        };
+        document.head.appendChild(script);
+      });
+
+      const PagefindUI = (window as any).PagefindUI;
+      if (!PagefindUI) throw new Error('PagefindUI unavailable');
+
+      const ui = new PagefindUI({
+        element: '#eb-pagefind-container',
+        showSubResults: true,
+        showImages: false,
+        resetStyles: false,
+        translations: {
+          placeholder: '搜索关键词，或输入编号直达（如 3.21、5D、5D 21）…',
+          zero_results: '未找到与“[SEARCH_TERM]”匹配的结果',
+          many_results: '找到 [COUNT] 条与“[SEARCH_TERM]”相关的结果',
+          one_result: '找到 1 条与“[SEARCH_TERM]”相关的结果',
+          searching: '正在检索“[SEARCH_TERM]”…',
+          load_more: '加载更多结果',
+          clear_search: '清空',
+        },
+      });
+      pagefindInitialized = true;
+      if (fallback) fallback.hidden = true;
+      const query = fallback?.querySelector('input')?.value;
+      if (query) ui.triggerSearch(query);
+    } catch {
+      container.replaceChildren();
+      if (fallback) fallback.hidden = false;
+    }
+  }
+
+  const SEARCH_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  let lastFocusedBeforeSearch: HTMLElement | null = null;
+
+  function openSearchModal(event?: Event) {
+    const modal = document.getElementById('eb-search-modal');
+    if (!modal || !modal.hidden || document.querySelector('dialog[open], #eb-mobile-drawer:not([hidden]), #eb-ref-popover:focus-within')) return;
+    lastFocusedBeforeSearch = event?.currentTarget instanceof HTMLElement
+      ? event.currentTarget
+      : document.activeElement?.closest('[data-reader-settings-panel]')
+      ? document.querySelector<HTMLElement>('[data-reader-settings-toggle]')
+      : document.activeElement as HTMLElement | null;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    modal.querySelector<HTMLElement>('button[data-search-close]')?.focus();
+    const indexReady = ensureXrefIndex();
+    pagefindLoading ??= ensurePagefindLoaded().finally(() => { pagefindLoading = undefined; });
+    pagefindLoading.then(() => {
+      if (modal.hidden) return;
+      const pfInput = modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input');
+      const fallbackInput = document.getElementById('eb-quick-jump-input') as HTMLInputElement | null;
+      const activeInput = pfInput ?? fallbackInput;
+      if (activeInput) {
+        bindQuickJumpInput(activeInput);
+        activeInput.focus();
+        void indexReady.then(() => {
+          if (!modal.hidden && activeInput.value) renderQuickJump(activeInput.value);
+        });
+      } else {
+        modal.querySelector<HTMLElement>('button[data-search-close]')?.focus();
+      }
+    });
+  }
+
+  function closeSearchModal(restoreFocus = true) {
+    const modal = document.getElementById('eb-search-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (restoreFocus && lastFocusedBeforeSearch && lastFocusedBeforeSearch.isConnected) {
+      lastFocusedBeforeSearch.focus();
+    }
+    lastFocusedBeforeSearch = null;
+  }
+
+  document.querySelectorAll('[data-search-open]').forEach((btn) => {
+    btn.addEventListener('click', openSearchModal);
+  });
+
+  document.querySelectorAll('[data-search-close]').forEach((el) => {
+    el.addEventListener('click', () => closeSearchModal(true));
+  });
+
+  window.addEventListener('eb-open-search', openSearchModal);
+
+  window.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('eb-search-modal');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.hidden) openSearchModal();
+      else closeSearchModal(true);
+      return;
+    }
+    if (!modal || modal.hidden) return;
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Escape') {
+      // Handle Escape before Pagefind or the native search field clears the query.
+      e.preventDefault();
+      e.stopPropagation();
+      closeSearchModal(true);
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = Array.from(modal.querySelectorAll<HTMLElement>(SEARCH_FOCUSABLE)).filter(
+        (el) => !el.hidden && el.offsetParent !== null,
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }, { capture: true });
+</script>

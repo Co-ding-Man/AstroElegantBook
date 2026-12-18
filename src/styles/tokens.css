@@ -1,0 +1,273 @@
+/*
+ * ElegantBook Design Tokens (--eb-*)
+ * 保留并升级绿色定义、蓝青定理、橙色命题/例题的经典 ElegantBook 学术视觉体系
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand & Academic Semantic Palette */
+  --eb-color-green-50: #f2fbf6;
+  --eb-color-green-100: #dcfce7;
+  --eb-color-green-600: #00a652;
+  --eb-color-green-700: #047857;
+
+  --eb-color-cyan-50: #f0f9ff;
+  --eb-color-cyan-100: #e0f2fe;
+  --eb-color-cyan-600: #0284c7;
+  --eb-color-cyan-700: #0369a1;
+
+  --eb-color-orange-50: #fff8f1;
+  --eb-color-orange-100: #ffedd5;
+  --eb-color-orange-600: #ea580c;
+  --eb-color-orange-700: #c2410c;
+
+  --eb-color-purple-50: #faf5ff;
+  --eb-color-purple-600: #7c3aed;
+
+  --eb-color-amber-50: #fffbeb;
+  --eb-color-amber-600: #d97706;
+
+  /* Neutrals */
+  --eb-color-neutral-0: #ffffff;
+  --eb-color-neutral-50: #f8fafc;
+  --eb-color-neutral-100: #f1f5f9;
+  --eb-color-neutral-200: #e2e8f0;
+  --eb-color-neutral-300: #cbd5e1;
+  --eb-color-neutral-500: #64748b;
+  --eb-color-neutral-700: #334155;
+  --eb-color-neutral-900: #0f172a;
+
+  /* Typography (SIL OFL 1.1 self-hosted Unicode-range subsets + crisp OS fallback) */
+  --eb-font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --eb-font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --eb-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --eb-font-kaiti: 'LXGW WenKai Screen', 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+
+  /* Spacing Scale */
+  --eb-space-1: 0.25rem;
+  --eb-space-2: 0.5rem;
+  --eb-space-3: 0.75rem;
+  --eb-space-4: 1rem;
+  --eb-space-5: 1.25rem;
+  --eb-space-6: 1.5rem;
+  --eb-space-8: 2rem;
+  --eb-space-10: 2.5rem;
+  --eb-space-12: 3rem;
+
+  /* Radii */
+  --eb-radius-sm: 0.25rem;
+  --eb-radius-md: 0.5rem;
+  --eb-radius-lg: 0.75rem;
+  --eb-radius-xl: 1rem;
+
+  /* Shadows */
+  --eb-shadow-rgb: 15 23 42;
+  --eb-shadow-sm: 0 1px 2px rgb(var(--eb-shadow-rgb) / 0.06);
+  --eb-shadow-md: 0 4px 16px rgb(var(--eb-shadow-rgb) / 0.08);
+  --eb-shadow-lg: 0 12px 32px rgb(var(--eb-shadow-rgb) / 0.14);
+
+  /* Type Scale */
+  --eb-text-xs: 0.78rem;
+  --eb-text-sm: 0.875rem;
+  --eb-text-base: 1.0625rem;
+  --eb-font-scale: 1;
+  --eb-text-lg: 1.125rem;
+  --eb-text-xl: 1.25rem;
+  --eb-text-2xl: 1.5rem;
+
+  /* Line Heights */
+  --eb-line-height-tight: 1.35;
+  --eb-line-height-normal: 1.68;
+  --eb-line-height-relaxed: 1.85;
+
+  /* Layout Dimensions */
+  --eb-topbar-height: 3.5rem;
+  --eb-sidebar-width: 268px;
+  --eb-toc-width: 232px;
+  --eb-layout-content-max: 76ch;
+
+  /* Surfaces & Text */
+  --eb-color-canvas-bg: #f6f8fa;
+  --eb-color-page-bg: #ffffff;
+  --eb-color-page-fg: #1a202c;
+  --eb-color-muted-fg: #5b677a;
+  --eb-color-surface-subtle: #f8fafc;
+  --eb-color-surface-muted: #f1f5f9;
+  --eb-color-border-subtle: #e5e9f0;
+  --eb-color-border-default: #cbd5e1;
+  --eb-color-border-strong: #94a3b8;
+
+  /* Links & Accents (WCAG AA >= 4.5:1 on light background) */
+  --eb-color-link: #0369a1;
+  --eb-color-link-hover: #075985;
+  --eb-color-accent: #00a652;
+  --eb-color-on-accent: #ffffff;
+
+  /* Math Environment Semantic Tokens */
+  /* Green: Definition / Notation / Axiom / Postulate */
+  --eb-env-definition-bg: var(--eb-color-green-50);
+  --eb-env-definition-border: var(--eb-color-green-600);
+  --eb-env-definition-title: var(--eb-color-green-600);
+
+  /* Blue/Cyan: Theorem / Lemma / Corollary */
+  --eb-env-theorem-bg: var(--eb-color-cyan-50);
+  --eb-env-theorem-border: var(--eb-color-cyan-600);
+  --eb-env-theorem-title: var(--eb-color-cyan-600);
+
+  /* Orange: Proposition / Example */
+  --eb-env-orange-bg: var(--eb-color-orange-50);
+  --eb-env-orange-border: var(--eb-color-orange-600);
+  --eb-env-orange-title: var(--eb-color-orange-600);
+
+  /* Proof & Editorial Accents */
+  --eb-env-proof-accent: #0284c7;
+  --eb-env-proof-border: #7dd3fc;
+  --eb-env-special-bg: #fefce8;
+  --eb-env-special-border: #ca8a04;
+  --eb-env-special-title: #a16207;
+  --eb-env-remark-bg: #f8fafc;
+  --eb-env-remark-border: #64748b;
+  --eb-env-hint-bg: #f5f3ff;
+  --eb-env-hint-border: #7c3aed;
+
+  --eb-env-reference-link: var(--eb-color-link);
+  --eb-env-reference-link-hover: var(--eb-color-link-hover);
+}
+
+/* Warm Paper / Sepia Eye-Care Theme */
+:root[data-theme='sepia'],
+html[data-theme='sepia'],
+[data-theme='sepia'] {
+  color-scheme: light;
+
+  --eb-shadow-rgb: 74 56 32;
+  --eb-shadow-sm: 0 1px 2px rgb(var(--eb-shadow-rgb) / 0.08);
+  --eb-shadow-md: 0 4px 16px rgb(var(--eb-shadow-rgb) / 0.1);
+  --eb-shadow-lg: 0 12px 32px rgb(var(--eb-shadow-rgb) / 0.16);
+
+  --eb-color-canvas-bg: #eee7d7;
+  --eb-color-page-bg: #faf5e9;
+  --eb-color-page-fg: #2b241b;
+  --eb-color-muted-fg: #625444;
+  --eb-color-surface-subtle: #f4eee0;
+  --eb-color-surface-muted: #ebe3d0;
+  --eb-color-border-subtle: #e0d6c2;
+  --eb-color-border-default: #cdc0a6;
+  --eb-color-border-strong: #9f8f74;
+
+  --eb-color-link: #1f5f99;
+  --eb-color-link-hover: #144675;
+  --eb-color-accent: #14854a;
+  --eb-color-on-accent: #ffffff;
+
+  --eb-env-definition-bg: #eef5ec;
+  --eb-env-definition-border: #178a4e;
+  --eb-env-definition-title: #147843;
+
+  --eb-env-theorem-bg: #edf4f7;
+  --eb-env-theorem-border: #1f6fa8;
+  --eb-env-theorem-title: #1a5f91;
+
+  --eb-env-orange-bg: #f9f0e2;
+  --eb-env-orange-border: #cf5c12;
+  --eb-env-orange-title: #bd500b;
+
+  --eb-env-proof-accent: #1f5f99;
+  --eb-env-proof-border: #9ec0dc;
+  --eb-env-special-bg: #f7f1db;
+  --eb-env-special-border: #b88212;
+  --eb-env-special-title: #946608;
+  --eb-env-remark-bg: #f4eee0;
+  --eb-env-remark-border: #786a56;
+  --eb-env-hint-bg: #f3eef7;
+  --eb-env-hint-border: #6d47b5;
+
+  --eb-env-reference-link: var(--eb-color-link);
+  --eb-env-reference-link-hover: var(--eb-color-link-hover);
+}
+
+:root[data-theme='dark'],
+html[data-theme='dark'],
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --eb-shadow-rgb: 0 0 0;
+  --eb-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --eb-shadow-md: 0 4px 16px rgb(0 0 0 / 0.45);
+  --eb-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.6);
+
+  --eb-color-canvas-bg: #090e1a;
+  --eb-color-page-bg: #0f172a;
+  --eb-color-page-fg: #e2e8f0;
+  --eb-color-muted-fg: #94a3b8;
+  --eb-color-surface-subtle: #131c31;
+  --eb-color-surface-muted: #1e293b;
+  --eb-color-border-subtle: #233047;
+  --eb-color-border-default: #334155;
+  --eb-color-border-strong: #64748b;
+
+  --eb-color-link: #38bdf8;
+  --eb-color-link-hover: #7dd3fc;
+  --eb-color-accent: #34d399;
+  --eb-color-on-accent: #04130b;
+
+  /* Green Definition (Dark) */
+  --eb-env-definition-bg: #0b241a;
+  --eb-env-definition-border: #34d399;
+  --eb-env-definition-title: #34d399;
+
+  /* Blue/Cyan Theorem (Dark) */
+  --eb-env-theorem-bg: #0b2033;
+  --eb-env-theorem-border: #38bdf8;
+  --eb-env-theorem-title: #38bdf8;
+
+  /* Orange Example/Proposition (Dark) */
+  --eb-env-orange-bg: #29180c;
+  --eb-env-orange-border: #fb923c;
+  --eb-env-orange-title: #fb923c;
+
+  /* Proof & Editorial (Dark) */
+  --eb-env-proof-accent: #38bdf8;
+  --eb-env-proof-border: #0369a1;
+  --eb-env-special-bg: #241f0c;
+  --eb-env-special-border: #eab308;
+  --eb-env-special-title: #facc15;
+  --eb-env-remark-bg: #151f33;
+  --eb-env-remark-border: #64748b;
+  --eb-env-hint-bg: #1f1733;
+  --eb-env-hint-border: #a78bfa;
+
+  --eb-env-reference-link: #38bdf8;
+  --eb-env-reference-link-hover: #7dd3fc;
+}
+
+/* High-contrast preference (explicit toggle in Aa settings OR OS prefers-contrast: more) */
+:root[data-contrast='high'] {
+  --eb-color-page-fg: #0b1120;
+  --eb-color-muted-fg: #334155;
+  --eb-color-border-subtle: #94a3b8;
+  --eb-color-border-default: #64748b;
+  --eb-color-border-strong: #334155;
+  --eb-color-link: #075985;
+  --eb-color-link-hover: #0c4a6e;
+  --eb-color-accent: #007a3d;
+  --eb-env-definition-border: #007a3d;
+  --eb-env-definition-title: #007a3d;
+  --eb-env-theorem-border: #0369a1;
+  --eb-env-theorem-title: #0369a1;
+  --eb-env-orange-border: #b84e00;
+  --eb-env-orange-title: #b84e00;
+  --eb-env-proof-accent: #0369a1;
+}
+
+:root[data-theme='dark'][data-contrast='high'] {
+  --eb-color-page-bg: #050812;
+  --eb-color-page-fg: #f8fafc;
+  --eb-color-muted-fg: #cbd5e1;
+  --eb-color-border-subtle: #475569;
+  --eb-color-border-default: #64748b;
+  --eb-color-border-strong: #94a3b8;
+  --eb-color-link: #7dd3fc;
+  --eb-color-link-hover: #bae6fd;
+}

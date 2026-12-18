@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Reading Enhancements: Mobile TOC, Back-to-Top, Formula TeX Copy, Toast, Continue CTA
+   ========================================================================== */
+.eb-mobile-toc {
+  margin: 0 0 var(--eb-space-6);
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+}
+
+@media (min-width: 1280px) {
+  :root:not([data-focus-mode='true']) .eb-mobile-toc {
+    display: none;
+  }
+}
+
+.eb-mobile-toc__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--eb-color-muted-fg);
+  cursor: pointer;
+  list-style: none;
+}
+
+.eb-mobile-toc__summary::-webkit-details-marker {
+  display: none;
+}
+
+.eb-mobile-toc__chevron {
+  transition: transform 0.16s ease;
+}
+
+.eb-mobile-toc[open] .eb-mobile-toc__chevron {
+  transform: rotate(90deg);
+}
+
+.eb-mobile-toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0.85rem 0.7rem;
+  border-top: 1px solid var(--eb-color-border-subtle);
+}
+
+.eb-mobile-toc__item {
+  margin: 0.22rem 0;
+}
+
+.eb-mobile-toc__item--d3 {
+  padding-left: 1rem;
+}
+
+.eb-mobile-toc__link {
+  display: inline-block;
+  font-size: 0.86rem;
+  color: var(--eb-color-page-fg);
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.eb-mobile-toc__link:hover {
+  color: var(--eb-color-link);
+}
+
+/* Back-to-Top Floating Button */
+.eb-back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.35rem;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--eb-color-border-default);
+  border-radius: 999px;
+  background: var(--eb-color-page-bg);
+  color: var(--eb-color-muted-fg);
+  box-shadow: var(--eb-shadow-md);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.eb-back-to-top[hidden] {
+  display: none;
+}
+
+.eb-back-to-top.is-visible {
+  opacity: 0.92;
+  transform: translateY(0);
+}
+
+.eb-back-to-top:hover {
+  opacity: 1;
+  color: var(--eb-color-link);
+  border-color: var(--eb-color-link);
+}
+
+/* Formula One-Click Copy LaTeX Button (Display Equations) */
+.eb-math-copy-host {
+  position: relative;
+}
+
+.eb-math-copy-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  top: 0.2rem;
+  right: 0.25rem;
+  z-index: 4;
+  padding: 0.2rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-sm);
+  background: var(--eb-color-page-bg);
+  color: var(--eb-color-muted-fg);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.eb-math-copy-btn::before,
+.eb-math-copy-btn::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  transform: translate(-2px, -2px);
+}
+
+.eb-math-copy-btn::after {
+  transform: translate(2px, 2px);
+  background: var(--eb-color-page-bg);
+}
+
+.eb-math-copy-btn.is-copied::before {
+  width: 6px;
+  height: 12px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.eb-math-copy-btn.is-copied::after {
+  content: none;
+}
+
+.eb-math-copy-host:hover .eb-math-copy-btn,
+.eb-math-copy-host:focus-within .eb-math-copy-btn,
+.eb-math-copy-btn:focus-visible,
+.eb-math-copy-btn.is-copied {
+  opacity: 0.95;
+}
+
+.eb-math-copy-btn:hover,
+.eb-math-copy-btn.is-copied {
+  border-color: var(--eb-color-link);
+  color: var(--eb-color-link);
+}
+
+/* Continue Reading CTA on Home / Cover */
+.eb-btn--continue {
+  background: var(--eb-color-link);
+  color: #ffffff !important;
+  border: 1px solid var(--eb-color-link);
+}
+
+.eb-btn--continue:hover {
+  background: var(--eb-color-link-hover);
+  border-color: var(--eb-color-link-hover);
+}
+
+.eb-btn--continue[hidden] {
+  display: none;
+}
+
+
+/* Global Accessible Toast */
+.eb-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 95;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--eb-color-border-default);
+  background: var(--eb-color-page-fg);
+  color: var(--eb-color-page-bg);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--eb-shadow-lg);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.eb-toast[hidden] {
+  display: none;
+}
+
+.eb-toast.is-visible {
+  opacity: 0.96;
+  transform: translate(-50%, 0);
+}

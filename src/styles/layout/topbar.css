@@ -1,0 +1,249 @@
+/*
+ * AstroElegantBook Native UI & Mathematical Component Styles
+ */
+
+/* =========================================================
+ * 1. Top Navigation Bar & Theme Toggle
+ * ========================================================= */
+.eb-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--eb-topbar-height);
+  background: var(--eb-color-page-bg);
+  border-bottom: 1px solid var(--eb-color-border-subtle);
+}
+
+.eb-topbar__inner {
+  max-width: 1520px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--eb-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eb-space-3);
+}
+
+.eb-topbar__left,
+.eb-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  min-width: 0;
+}
+
+.eb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  text-decoration: none;
+  color: var(--eb-color-page-fg);
+  font-weight: 700;
+}
+
+.eb-brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-env-definition-border);
+  color: var(--eb-color-on-accent);
+  font-family: var(--eb-font-serif);
+  font-size: 0.95rem;
+}
+
+.eb-brand__name {
+  font-family: var(--eb-font-serif);
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.eb-topbar__home {
+  font-size: var(--eb-text-sm);
+  color: var(--eb-color-muted-fg);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.eb-topbar__home:hover {
+  color: var(--eb-color-page-fg);
+}
+
+.eb-topbar__sep {
+  color: var(--eb-color-border-strong);
+}
+
+.eb-topbar__inner--book .eb-topbar__left {
+  flex: 1 1 0;
+}
+
+.eb-topbar__inner--book .eb-topbar__right,
+.eb-topbar__inner--book .eb-mobile-menu-btn {
+  flex: none;
+}
+
+.eb-topbar__inner--book .eb-topbar__right {
+  white-space: nowrap;
+}
+
+.eb-topbar__book-title {
+  font-family: var(--eb-font-serif);
+  font-weight: 700;
+  color: var(--eb-color-page-fg);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.eb-topbar__quick-links {
+  display: none;
+  align-items: center;
+  gap: var(--eb-space-1);
+  margin-right: var(--eb-space-2);
+}
+
+@media (min-width: 768px) {
+  .eb-topbar__quick-links {
+    display: flex;
+  }
+}
+
+.eb-topbar__link {
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--eb-radius-sm);
+  font-size: var(--eb-text-sm);
+  color: var(--eb-color-muted-fg);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.eb-topbar__link:hover,
+.eb-topbar__link.is-active {
+  background: var(--eb-color-surface-muted);
+  color: var(--eb-color-page-fg);
+}
+
+.eb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-page-bg);
+  color: var(--eb-color-page-fg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.eb-icon-btn:hover {
+  border-color: var(--eb-color-border-default);
+  background: var(--eb-color-surface-muted);
+}
+
+.eb-mobile-menu-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 1024px) {
+  .eb-mobile-menu-btn {
+    display: none;
+  }
+}
+
+.eb-theme-icon--sun,
+.eb-theme-icon--sepia {
+  display: none;
+}
+
+:root[data-theme='sepia'] .eb-theme-icon--sepia {
+  display: block;
+}
+
+:root[data-theme='sepia'] .eb-theme-icon--moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .eb-theme-icon--sun {
+  display: block;
+}
+
+:root[data-theme='dark'] .eb-theme-icon--moon {
+  display: none;
+}
+
+/* Topbar Focus Mode Button (desktop only where sidebars exist) */
+.eb-focus-toggle {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .eb-focus-toggle {
+    display: inline-flex;
+  }
+}
+
+.eb-focus-icon--exit {
+  display: none;
+}
+
+:root[data-focus-mode='true'] .eb-focus-icon--enter {
+  display: none;
+}
+
+:root[data-focus-mode='true'] .eb-focus-icon--exit {
+  display: block;
+}
+
+.eb-focus-toggle.is-active {
+  border-color: var(--eb-color-link);
+  color: var(--eb-color-link);
+  background: color-mix(in srgb, var(--eb-color-link) 10%, var(--eb-color-page-bg));
+}
+
+/* Reading Progress Bar pinned to topbar bottom edge */
+.eb-reading-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.eb-reading-progress__bar {
+  width: 100%;
+  height: 100%;
+  background: var(--eb-color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+
+.eb-search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eb-space-2);
+  height: 2.15rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--eb-color-border-subtle);
+  border-radius: var(--eb-radius-md);
+  background: var(--eb-color-surface-subtle);
+  color: var(--eb-color-muted-fg);
+  font-size: var(--eb-text-sm);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.eb-search-trigger:hover {
+  border-color: var(--eb-color-border-default);
+  color: var(--eb-color-page-fg);
+}

@@ -1,0 +1,399 @@
+---
+import IconMenu from '@lucide/astro/icons/menu';
+import IconSearch from '@lucide/astro/icons/search';
+import IconPanelLeftClose from '@lucide/astro/icons/panel-left-close';
+import IconPanelLeftOpen from '@lucide/astro/icons/panel-left-open';
+import IconX from '@lucide/astro/icons/x';
+import IconChevronUp from '@lucide/astro/icons/chevron-up';
+import { bookBase } from '@eb/book-core';
+import type { MarkdownHeading } from 'astro';
+import type { BookManifest, BookPageNode } from '@eb/book-core';
+import BaseLayout from './BaseLayout.astro';
+import BookSidebar from '../components/book/BookSidebar.astro';
+import PageToc from '../components/book/PageToc.astro';
+import BookPagination from '../components/book/BookPagination.astro';
+import SearchModal from '../components/book/SearchModal.astro';
+import RefPreviewController from '../components/book/RefPreviewController.astro';
+import ReaderEnhancements from '../components/book/ReaderEnhancements.astro';
+import { readers } from 'virtual:book-readers';
+import MathReading from '../components/book/MathReading.astro';
+import ReadingSettings from '../components/book/ReadingSettings.astro';
+import ThemeToggle from '../components/book/ThemeToggle.astro';
+import { renderInlineMathHtml, stripLatexForPlainText } from '../lib/katexInline';
+import { getBookHomeHref, IS_SINGLE_BOOK_MODE } from '../lib/siteConfig';
+
+export interface Props {
+  manifest: BookManifest;
+  pageTitle: string;
+  description?: string;
+  eyebrow?: string;
+  currentPage?: BookPageNode;
+  headings?: Array<MarkdownHeading & { line?: number }>;
+  pageEnvs?: Array<{
+    line?: number;
+    anchor: string;
+    kind: string;
+    kindLabel: string;
+    number?: string;
+    title?: string;
+  }>;
+  activeSpecialPage?: 'cover' | 'index-terms' | 'index-symbols';
+  showHeaderTitle?: boolean;
+  searchable?: boolean;
+}
+
+const {
+  manifest,
+  pageTitle,
+  description,
+  eyebrow,
+  currentPage,
+  headings = [],
+  pageEnvs = [],
+  activeSpecialPage,
+  showHeaderTitle = true,
+  searchable = true,
+} = Astro.props;
+
+const { bookId, config } = manifest;
+const bookHomeHref = getBookHomeHref(bookId);
+const plainPageTitle = stripLatexForPlainText(pageTitle);
+const computedEyebrow =
+  eyebrow ??
+  (currentPage
+    ? currentPage.role === 'frontmatter'
+      ? '前置内容'
+      : currentPage.role === 'backmatter'
+        ? '附录与后记'
+        : currentPage.role === 'exercises'
+          ? currentPage.section
+            ? `第 ${currentPage.chapter ?? ''} 章 · 习题 ${currentPage.section}`
+            : '习题'
+          : currentPage.chapter !== undefined && currentPage.section
+            ? `第 ${currentPage.chapter} 章 · 第 ${currentPage.section} 节`
+            : currentPage.chapter !== undefined
+              ? `第 ${currentPage.chapter} 章`
+              : undefined
+    : undefined);
+
+const pageTitleHtml = renderInlineMathHtml(pageTitle);
+const tocMaxDepth = currentPage?.tocDepth ?? 3;
+const mobileTocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= tocMaxDepth);
+const currentPageLabel = currentPage
+  ? currentPage.role === 'exercises'
+    ? plainPageTitle
+    : currentPage.section
+      ? `${currentPage.section} ${plainPageTitle}`
+      : currentPage.role === 'chapter' && currentPage.chapter !== undefined
+        ? `第 ${currentPage.chapter} 章 · ${plainPageTitle}`
+        : plainPageTitle
+  : undefined;
+const documentLabel = currentPageLabel ?? plainPageTitle;
+const fullDocTitle = documentLabel === config.title ? config.title : `${documentLabel} · ${config.title}`;
+const topics = mobileTocHeadings.slice(0, 4).map(h => stripLatexForPlainText(h.text)).join('、');
+const summary = currentPage
+  ? `《${config.title}》${documentLabel}${topics ? '。' + topics : ''}`
+  : config.description;
+---
+
+<BaseLayout
+  title={fullDocTitle}
+  description={description ?? summary}
+  lang={config.language ?? 'zh-CN'}
+  bookTheme={config.theme ?? 'elegant-default'}
+>
+  <a class="eb-skip-link" href="#eb-main-content">跳至正文</a>
+
+  <header class="eb-topbar">
+    <div class="eb-topbar__inner eb-topbar__inner--book">
+      <div class="eb-topbar__left">
+        <button
+          type="button"
+          class="eb-icon-btn eb-mobile-menu-btn"
+          data-sidebar-open
+          aria-label="打开目录侧栏"
+          aria-controls="eb-mobile-drawer"
+          aria-expanded="false"
+        >
+          <IconMenu size="20" stroke-width="2" aria-hidden="true" focusable="false" />
+        </button>
+
+        {!IS_SINGLE_BOOK_MODE && (
+          <>
+            <a href="/" class="eb-topbar__home" title="返回书架首页">书架</a>
+            <span class="eb-topbar__sep" aria-hidden="true">/</span>
+          </>
+        )}
+        <a href={bookHomeHref} class="eb-topbar__book-title">
+          {config.title}
+        </a>
+      </div>
+
+      <div class="eb-topbar__right">
+        <nav class="eb-topbar__quick-links" aria-label="快捷导航">
+          <a
+            href={bookHomeHref}
+            class={`eb-topbar__link ${activeSpecialPage === 'cover' ? 'is-active' : ''}`}
+            aria-current={activeSpecialPage === 'cover' ? 'page' : undefined}
+          >
+            {IS_SINGLE_BOOK_MODE ? '首页 · 目录' : '目录'}
+          </a>
+          <a
+            href={`${bookBase(bookId)}index-terms/`}
+            class={`eb-topbar__link ${activeSpecialPage === 'index-terms' ? 'is-active' : ''}`}
+            aria-current={activeSpecialPage === 'index-terms' ? 'page' : undefined}
+          >
+            主索引
+          </a>
+          <a
+            href={`${bookBase(bookId)}index-symbols/`}
+            class={`eb-topbar__link ${activeSpecialPage === 'index-symbols' ? 'is-active' : ''}`}
+            aria-current={activeSpecialPage === 'index-symbols' ? 'page' : undefined}
+          >
+            符号索引
+          </a>
+        </nav>
+
+        <button
+          type="button"
+          class="eb-search-trigger"
+          data-search-open
+          aria-haspopup="dialog"
+          aria-controls="eb-search-modal"
+          aria-label="站内搜索（快捷键 Ctrl K 或 /）"
+          title="站内检索（Ctrl K 或 /）"
+        >
+          <IconSearch size="16" stroke-width="2" aria-hidden="true" focusable="false" />
+          <span class="eb-search-trigger__label">检索</span>
+          <kbd class="eb-search-trigger__kbd">Ctrl K</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="eb-icon-btn eb-focus-toggle"
+          data-focus-toggle
+          aria-pressed="false"
+          aria-label="专注阅读模式（收起/展开侧栏）"
+          title="专注阅读模式（收起/展开侧栏）"
+        >
+          <IconPanelLeftClose class="eb-focus-icon eb-focus-icon--enter" size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+          <IconPanelLeftOpen class="eb-focus-icon eb-focus-icon--exit" size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+        </button>
+
+        <ReadingSettings>
+          {readers[bookId] && currentPage && <MathReading bookId={bookId} page={currentPage.pageId} />}
+        </ReadingSettings>
+        <ThemeToggle />
+      </div>
+    </div>
+    <div class="eb-reading-progress" aria-hidden="true">
+      <div class="eb-reading-progress__bar" data-reading-progress></div>
+    </div>
+  </header>
+
+  <div
+    id="eb-mobile-drawer"
+    class="eb-mobile-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="eb-mobile-drawer-title"
+    hidden
+  >
+    <div class="eb-mobile-drawer__backdrop" data-sidebar-close></div>
+    <aside class="eb-mobile-drawer__panel" aria-label="移动端书籍目录">
+      <div class="eb-mobile-drawer__header">
+        <span id="eb-mobile-drawer-title" class="eb-mobile-drawer__title">{config.title}</span>
+        <button type="button" class="eb-icon-btn" data-sidebar-close aria-label="关闭目录">
+          <IconX size="18" stroke-width="2" aria-hidden="true" focusable="false" />
+        </button>
+      </div>
+      <div class="eb-mobile-drawer__body">
+        <BookSidebar
+          manifest={manifest}
+          currentPageId={currentPage?.pageId}
+          activeSpecialPage={activeSpecialPage}
+        />
+      </div>
+    </aside>
+  </div>
+
+  <div class="eb-book-shell">
+    <aside class="eb-sidebar-col" aria-label="书籍目录">
+      <div class="eb-sidebar-sticky">
+        <BookSidebar
+          manifest={manifest}
+          currentPageId={currentPage?.pageId}
+          activeSpecialPage={activeSpecialPage}
+        />
+      </div>
+    </aside>
+
+    <main
+      id="eb-main-content"
+      tabindex="-1"
+      class="eb-main-col"
+      data-pagefind-body={searchable ? '' : undefined}
+      data-pagefind-meta={searchable ? `book:${config.title}` : undefined}
+    >
+      <article class="eb-paper">
+        {showHeaderTitle && (
+          <header class="eb-article-header">
+            {computedEyebrow && <p class="eb-article-eyebrow">{computedEyebrow}</p>}
+            <h1 class="eb-article-title" set:html={pageTitleHtml} />
+            {currentPage?.description && (
+              <p class="eb-article-lead">{currentPage.description}</p>
+            )}
+          </header>
+        )}
+
+        {mobileTocHeadings.length >= 2 && (
+          <details class="eb-mobile-toc" data-mobile-toc>
+            <summary class="eb-mobile-toc__summary">
+              <span>本页目录（{mobileTocHeadings.length} 节）</span>
+              <span class="eb-mobile-toc__chevron" aria-hidden="true">▸</span>
+            </summary>
+            <ul class="eb-mobile-toc__list">
+              {mobileTocHeadings.map((h) => (
+                <li class={`eb-mobile-toc__item eb-mobile-toc__item--d${h.depth}`}>
+                  <a href={`#${h.slug}`} class="eb-mobile-toc__link" set:html={renderInlineMathHtml(h.text)} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="eb-prose">
+          <slot />
+        </div>
+
+        {currentPage && (
+          <BookPagination manifest={manifest} currentPage={currentPage} />
+        )}
+      </article>
+    </main>
+
+    <aside class="eb-toc-col" aria-label="页面目录">
+      <div class="eb-toc-sticky">
+        <PageToc headings={headings} pageEnvs={pageEnvs} maxDepth={tocMaxDepth} />
+      </div>
+    </aside>
+  </div>
+
+  <button
+    type="button"
+    class="eb-back-to-top"
+    data-back-to-top
+    aria-label="回到页面顶部"
+    title="回到顶部"
+    hidden
+  >
+    <IconChevronUp size="18" stroke-width="2.2" aria-hidden="true" focusable="false" />
+  </button>
+
+  <SearchModal bookId={bookId} />
+  <RefPreviewController />
+  <ReaderEnhancements
+    bookId={bookId}
+    currentRoute={currentPage?.route}
+    currentLabel={currentPageLabel}
+  />
+
+  <script>
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-sidebar-open]');
+    const drawer = document.getElementById('eb-mobile-drawer');
+    const closeBtns = document.querySelectorAll('[data-sidebar-close]');
+    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function openDrawer() {
+      if (!drawer) return;
+      drawer.hidden = false;
+      openBtn?.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      const firstBtn = drawer.querySelector<HTMLElement>('.eb-mobile-drawer__panel button[data-sidebar-close]');
+      firstBtn?.focus();
+    }
+
+    function closeDrawer(restoreFocus = true) {
+      if (!drawer || drawer.hidden) return;
+      drawer.hidden = true;
+      openBtn?.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (restoreFocus) {
+        openBtn?.focus();
+      }
+    }
+
+    openBtn?.addEventListener('click', openDrawer);
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+      if (event.matches && drawer && !drawer.hidden) {
+        closeDrawer(false);
+        document.querySelector<HTMLElement>('[data-focus-toggle]')?.focus({preventScroll:true});
+      }
+    });
+    closeBtns.forEach((btn) => btn.addEventListener('click', () => closeDrawer(true)));
+    window.addEventListener('keydown', (e) => {
+      if (!drawer || drawer.hidden) return;
+      if (e.key === 'Escape') {
+        closeDrawer(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = Array.from(drawer.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+          (el) => !el.hidden && el.offsetParent !== null,
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Make horizontally overflowing display equations & tables keyboard-scrollable (WCAG 2.1.1)
+    const regions = document.querySelectorAll<HTMLElement>(
+      '.eb-prose .katex-display, .eb-prose .eb-table-wrap',
+    );
+    function updateScrollPosition(this: HTMLElement) {
+      const el = this;
+      const range = el.scrollWidth - el.clientWidth;
+      if (range > 2) el.style.setProperty('--eb-scroll-position', Math.min(100, Math.max(0, el.scrollLeft / range * 100)) + '%');
+    }
+    function syncRegion(el: HTMLElement) {
+      const overflows = el.scrollWidth > el.clientWidth + 2;
+      if (overflows && el.scrollLeft && el.classList.contains('katex-display')) {
+        updateScrollPosition.call(el);
+      }
+      if (overflows === (el.tabIndex === 0)) return;
+      if (overflows) {
+        el.tabIndex = 0;
+        if (el.classList.contains('katex-display')) {
+          el.addEventListener('scroll', updateScrollPosition, { passive: true });
+        }
+        el.setAttribute('role', 'region');
+        el.setAttribute('aria-label', el.classList.contains('eb-table-wrap')
+          ? '可横向滚动的数据表格' : '可横向滚动的数学公式');
+      } else {
+        el.removeAttribute('tabindex');
+        el.removeEventListener('scroll', updateScrollPosition);
+        el.style.removeProperty('--eb-scroll-position');
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+      }
+    }
+
+    // Text zoom and reopening a proof can resize regions without a window resize.
+    if (regions.length) {
+      const observer = new ResizeObserver(entries => {
+        for (const entry of entries) syncRegion(entry.target as HTMLElement);
+      });
+      regions.forEach(el => observer.observe(el));
+      // Font substitution can change scrollWidth without resizing the container.
+      document.fonts.ready.then(() => regions.forEach(syncRegion));
+    }
+  </script>
+</BaseLayout>

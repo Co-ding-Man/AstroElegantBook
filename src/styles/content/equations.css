@@ -1,0 +1,72 @@
+/* =========================================================
+ * 5. Equation & Cross-Reference (Ref)
+ * ========================================================= */
+.eb-equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--eb-space-3);
+  margin: var(--eb-space-5) 0;
+  padding: var(--eb-space-2) 0;
+}
+
+.eb-equation__math {
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.eb-equation__math .katex-display {
+  margin: 0.25rem 0;
+}
+
+.eb-equation__tag {
+  font-family: var(--eb-font-serif);
+  font-size: 0.95rem;
+  color: var(--eb-color-muted-fg);
+  white-space: nowrap;
+}
+
+.eb-equation__anchor {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+.eb-equation__anchor:hover {
+  color: var(--eb-color-link) !important;
+}
+
+.eb-ref {
+  color: var(--eb-env-reference-link) !important;
+  font-weight: 500;
+  text-decoration: none !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--eb-env-reference-link) 35%, transparent);
+  padding-bottom: 0.03em;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.eb-ref:hover {
+  color: var(--eb-env-reference-link-hover) !important;
+  border-bottom-color: currentColor;
+  background: color-mix(in srgb, var(--eb-env-reference-link) 10%, transparent);
+  border-radius: 2px;
+}
+
+.eb-ref-missing {
+  display: inline-block;
+  padding: 0 0.3rem;
+  border-radius: var(--eb-radius-sm);
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px dashed #ef4444;
+  font-family: var(--eb-font-mono);
+  font-size: 0.85em;
+  font-weight: 700;
+  cursor: help;
+}
+
+:root[data-theme='dark'] .eb-ref-missing {
+  background: #3f1215;
+  color: #fca5a5;
+  border-color: #ef4444;
+}

@@ -1,0 +1,249 @@
+---
+/**
+ * Reader Typography Settings Popover (`Aa` button in topbar)
+ * Allows readers to adjust prose font scale (92% / 100% / 110% / 120%)
+ * and switch prose typeface (Sans / Serif Noto Serif SC) with localStorage persistence.
+ */
+---
+
+<div class="eb-reader-settings" data-reader-settings>
+  <button
+    type="button"
+    class="eb-icon-btn eb-reader-settings__trigger"
+    data-reader-settings-toggle
+    aria-label="阅读设置，字号、主题与无障碍"
+    aria-haspopup="dialog"
+    aria-controls="reader-settings-panel"
+    aria-expanded="false"
+    title="阅读设置与无障碍"
+  >
+    <span class="eb-reader-settings__aa" aria-hidden="true">Aa</span>
+  </button>
+
+  <div id="reader-settings-panel" class="eb-reader-settings__panel" data-reader-settings-panel role="dialog" aria-label="阅读设置" hidden>
+    <div class="eb-reader-settings__section">
+      <div class="eb-reader-settings__label">
+        <span>正文字号</span>
+        <span class="eb-reader-settings__value" data-font-scale-display>100%</span>
+      </div>
+      <div class="eb-reader-settings__scales" role="group" aria-label="正文字号缩放">
+        <button type="button" class="eb-reader-settings__opt" data-set-scale="0.92">紧凑</button>
+        <button type="button" class="eb-reader-settings__opt" data-set-scale="1">标准</button>
+        <button type="button" class="eb-reader-settings__opt" data-set-scale="1.1">舒适</button>
+        <button type="button" class="eb-reader-settings__opt" data-set-scale="1.2">大号</button>
+        <button type="button" class="eb-reader-settings__opt" data-set-scale="1.35">特大</button>
+      </div>
+    </div>
+
+    <div class="eb-reader-settings__section">
+      <div class="eb-reader-settings__label">
+        <span>正文字体</span>
+      </div>
+      <div class="eb-reader-settings__fonts" role="group" aria-label="正文字体切换">
+        <button type="button" class="eb-reader-settings__opt" data-set-font="sans">
+          黑体（无衬线）
+        </button>
+        <button type="button" class="eb-reader-settings__opt eb-reader-settings__opt--serif" data-set-font="serif">
+          宋体（思源）
+        </button>
+      </div>
+    </div>
+
+    <div class="eb-reader-settings__section">
+      <div class="eb-reader-settings__label">
+        <span>阅读主题</span>
+      </div>
+      <div class="eb-reader-settings__themes" role="group" aria-label="阅读主题切换">
+        <button type="button" class="eb-reader-settings__opt" data-set-theme="light">浅色</button>
+        <button type="button" class="eb-reader-settings__opt eb-reader-settings__opt--sepia" data-set-theme="sepia">护眼纸感</button>
+        <button type="button" class="eb-reader-settings__opt" data-set-theme="dark">深色</button>
+      </div>
+    </div>
+
+    <slot />
+    <div class="eb-reader-settings__section">
+      <div class="eb-reader-settings__label">
+        <span>学习与视觉辅助</span>
+      </div>
+      <div class="eb-reader-settings__toggles">
+        <button
+          type="button"
+          class="eb-reader-settings__opt eb-reader-settings__opt--full"
+          data-toggle-collapse-proofs
+          aria-pressed="false"
+        >
+          默认折叠证明（自测模式）
+        </button>
+        <button
+          type="button"
+          class="eb-reader-settings__opt eb-reader-settings__opt--full"
+          data-toggle-contrast
+          aria-pressed="false"
+        >
+          高对比度模式（AA+）
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { applyTheme } from '../../client/reader/theme';
+
+  (() => {
+    const root = document.documentElement;
+    const container = document.querySelector<HTMLElement>('[data-reader-settings]');
+    if (!container) return;
+
+    const toggleBtn = container.querySelector<HTMLButtonElement>('[data-reader-settings-toggle]')!;
+    const panel = container.querySelector<HTMLElement>('[data-reader-settings-panel]')!;
+    const scaleDisplay = container.querySelector<HTMLElement>('[data-font-scale-display]')!;
+    const scaleBtns = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-set-scale]'));
+    const fontBtns = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-set-font]'));
+    const themeBtns = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-set-theme]'));
+    const collapseProofsBtn = container.querySelector<HTMLButtonElement>('[data-toggle-collapse-proofs]')!;
+    const contrastBtn = container.querySelector<HTMLButtonElement>('[data-toggle-contrast]')!;
+
+    const SCALE_LABELS: Record<string, string> = {
+      '0.92': '92%',
+      '1': '100%',
+      '1.1': '110%',
+      '1.2': '120%',
+      '1.35': '135%',
+    };
+
+    function syncUI() {
+      const curScale = root.dataset.fontScale || '1';
+      const curFont = root.dataset.readingFont || 'sans';
+      const curTheme = root.dataset.theme || 'light';
+      const isCollapseProofs = root.dataset.collapseProofs === 'true';
+      const isHighContrast = root.dataset.contrast === 'high';
+      scaleDisplay.textContent = SCALE_LABELS[curScale] ?? '100%';
+      scaleBtns.forEach((btn) => {
+        const active = btn.dataset.setScale === curScale;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      fontBtns.forEach((btn) => {
+        const active = btn.dataset.setFont === curFont;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      themeBtns.forEach((btn) => {
+        const active = btn.dataset.setTheme === curTheme;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      collapseProofsBtn.classList.toggle('is-active', isCollapseProofs);
+      collapseProofsBtn.setAttribute('aria-pressed', String(isCollapseProofs));
+      contrastBtn.classList.toggle('is-active', isHighContrast);
+      contrastBtn.setAttribute('aria-pressed', String(isHighContrast));
+    }
+
+    function applyScale(scale: string) {
+      root.style.setProperty('--eb-font-scale', scale);
+      root.dataset.fontScale = scale;
+      try {
+        localStorage.setItem('eb-font-scale', scale);
+      } catch {
+        // ignore storage errors
+      }
+      syncUI();
+    }
+
+    function applyFont(font: string) {
+      root.dataset.readingFont = font;
+      try {
+        localStorage.setItem('eb-reading-font', font);
+      } catch {
+        // ignore storage errors
+      }
+      syncUI();
+    }
+
+
+    function toggleCollapseProofs() {
+      const next = root.dataset.collapseProofs !== 'true';
+      if (next) root.dataset.collapseProofs = 'true';
+      else delete root.dataset.collapseProofs;
+      try {
+        localStorage.setItem('eb-collapse-proofs', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      syncUI();
+      window.dispatchEvent(new CustomEvent('eb-collapse-proofs-change', { detail: next }));
+    }
+
+    function toggleContrast() {
+      const next = root.dataset.contrast !== 'high';
+      if (next) root.dataset.contrast = 'high';
+      else delete root.dataset.contrast;
+      try {
+        localStorage.setItem('eb-high-contrast', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      syncUI();
+    }
+
+    function setOpen(open: boolean, restoreFocus = false) {
+      panel.hidden = !open;
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        syncUI();
+        panel.scrollTop = 0;
+        panel.querySelector<HTMLButtonElement>('[data-set-scale].is-active')?.focus({preventScroll:true});
+      } else if (restoreFocus) {
+        toggleBtn.focus();
+      }
+    }
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(panel.hidden);
+    });
+
+    scaleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.setScale) applyScale(btn.dataset.setScale);
+      });
+    });
+
+    fontBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.setFont) applyFont(btn.dataset.setFont);
+      });
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.setTheme) applyTheme(btn.dataset.setTheme);
+      });
+    });
+
+    collapseProofsBtn.addEventListener('click', toggleCollapseProofs);
+    contrastBtn.addEventListener('click', toggleContrast);
+
+    window.addEventListener('eb-theme-change', syncUI);
+    container.addEventListener('focusout', (event) => {
+      if (!panel.hidden && event.relatedTarget instanceof Node && !container.contains(event.relatedTarget)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !container.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setOpen(false, true);
+      }
+    });
+
+    syncUI();
+  })();
+</script>
